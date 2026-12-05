@@ -59,6 +59,10 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 .intro{margin:10px 0;padding:10px;border:2px solid #FFD9A8;border-radius:16px;background:#FFFBF3}
 .introhead{font-weight:800;margin-bottom:6px}
 .chip.on{background:#FF9F43;border-color:#FF9F43;color:#fff}
+.ctabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.ctab{font:inherit;font-weight:800;font-size:.95rem;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.ctab[aria-selected="true"]{background:#FF9F43;border-color:#FF9F43;color:#fff}
+.ctab small{font-weight:600;opacity:.85;margin-left:4px}
 .catbadge{display:inline-block;background:#E3F2FF;color:#1B6FD1;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:800;margin-right:6px}
 .mine{font-weight:800;margin:12px 0 4px}
 .slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -891,6 +895,26 @@ function build4(){
 }
 function nav4(){
   const nav = $('qnav'); nav.innerHTML = '';
+  if (typeof SETS !== 'undefined' && SETS[curSet].catTabs){
+    const active = Q4[cur4].cat, row = document.createElement('div'); row.className = 'ctabs'; row.setAttribute('role', 'tablist');
+    CATS.forEach(c => {
+      const idx = Q4.map((q, i) => q.cat === c.id ? i : -1).filter(i => i >= 0), done = idx.filter(i => solved4.has(i)).length;
+      const b = document.createElement('button'); b.className = 'ctab'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(c.id === active));
+      b.innerHTML = `${c.short || c.title}<small>${done}/${idx.length}</small>`;
+      b.addEventListener('click', () => { if (c.id !== active) go4(idx[0]); });
+      row.appendChild(b);
+    });
+    nav.appendChild(row);
+    const c = CATS.find(x => x.id === active), h = document.createElement('div'); h.className = 'cat'; h.innerHTML = `<small style="margin:0 0 4px">${c.title}：${c.desc}</small>`; nav.appendChild(h);
+    const chips = document.createElement('div'); chips.className = 'catrow'; nav.appendChild(chips);
+    Q4.forEach((q, i) => {
+      if (q.cat !== active) return;
+      const b = document.createElement('button'); b.className = 'qn' + (solved4.has(i) ? ' ok' : '');
+      b.textContent = i + 1; if (i === cur4) b.setAttribute('aria-current', 'true');
+      b.addEventListener('click', () => go4(i)); chips.appendChild(b);
+    });
+    return;
+  }
   CATS.forEach(c => {
     const h = document.createElement('div'); h.className = 'cat'; h.innerHTML = `${c.title}<small>${c.desc}</small>`; nav.appendChild(h);
     const row = document.createElement('div'); row.className = 'catrow'; nav.appendChild(row);
@@ -1150,12 +1174,12 @@ const QS5 = [];
 /* ================= 第五關：應用與變化 ================= */
 const cpath = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${rr} ${rr} 0 1 0 ${x - rr} ${y}Z`;
 const CATS5 = [
-  {id: 'ring', title: '① 圓環與操場跑道', desc: '外圈減內圈；圓環剪開拉直，也能變成長方形'},
-  {id: 'sheep', title: '② 羊吃草與時鐘', desc: '繩子或指針轉過幾度，就掃過圓的幾分之幾'},
-  {id: 'flower', title: '③ 四葉花與月牙', desc: '疊起來扣掉重疊；用弓形、花瓣當積木'},
-  {id: 'perim', title: '④ 周長題', desc: '圓周、弧長：把彎彎的線拉直來量'},
-  {id: 'grid', title: '⑤ 數方格估面積', desc: '先數整格和半格估一估，再跟公式比一比'},
-  {id: 'inverse', title: '⑥ 反過來求半徑', desc: '已知面積或圓周，反推半徑是多少'},
+  {id: 'ring', short: '圓環跑道', title: '① 圓環與操場跑道', desc: '外圈減內圈；圓環剪開拉直，也能變成長方形'},
+  {id: 'sheep', short: '羊吃草時鐘', title: '② 羊吃草與時鐘', desc: '繩子或指針轉過幾度，就掃過圓的幾分之幾'},
+  {id: 'flower', short: '花瓣月牙', title: '③ 四葉花與月牙', desc: '疊起來扣掉重疊；用弓形、花瓣當積木'},
+  {id: 'perim', short: '周長', title: '④ 周長題', desc: '圓周、弧長：把彎彎的線拉直來量'},
+  {id: 'grid', short: '數方格', title: '⑤ 數方格估面積', desc: '先數整格和半格估一估，再跟公式比一比'},
+  {id: 'inverse', short: '反求半徑', title: '⑥ 反過來求半徑', desc: '已知面積或圓周，反推半徑是多少'},
 ];
 function ringDrawer(R, r, labelText){
   return function(){
@@ -1507,7 +1531,7 @@ normalizeSet(QS5, CATS5);
 regRes(QS5);
 const SETS = {
   4: {Q: QS4, CATS: CATS4, solved: new Set(), mset: new Set(), cur: 0, goal: '複合圖形：拖圖形，排出算面積的方法！'},
-  5: {Q: QS5, CATS: CATS5, solved: new Set(), mset: new Set(), cur: 0, goal: '應用與變化：拖圖形，排出算面積的方法！'},
+  5: {Q: QS5, CATS: CATS5, catTabs: true, solved: new Set(), mset: new Set(), cur: 0, goal: '應用與變化：拖圖形，排出算面積的方法！'},
 };
 let curSet = 4;
 function setSet4(n){
