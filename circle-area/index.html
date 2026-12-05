@@ -140,12 +140,14 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
       <div class="say" id="say5"></div>
     </div>
     <svg id="svg4" viewBox="0 0 360 190" role="img" aria-label="複合圖形題目"></svg>
+    <div id="custom4" class="hide"></div>
     <div class="btns" id="methods4" style="margin-top:6px"></div>
     <div class="mine">我的解法（把圖形拖進格子，也可以點一下）：</div>
     <div class="slots" id="slots4"></div>
     <div class="tray" id="tray4"></div>
     <div class="btns">
       <button class="btn" id="check4">檢查解法</button>
+      <button class="btn" id="act4" style="display:none;background:#2EB872"></button>
       <button class="btn alt" id="clear4">清除</button>
     </div>
     <div class="btns">
@@ -916,6 +918,9 @@ const TOKS = {
   twelfth: {t: '十二分之一圓', icon: ICON(`<path d="M3 27H29A26 26 0 0 0 27 14Z" ${F}/>`)},
   rtri: {t: '等腰直角三角形', icon: ICON(`<path d="M5 27V5L27 27Z" ${F}/>`)},
   tri: {t: '正三角形', icon: ICON(`<path d="M3 27H29L16 5Z" ${F}/>`)},
+  rad: {t: '半徑'}, dia: {t: '直徑'}, pi: {t: '圓周率 3.14'}, mul: {t: '×', op: true},
+  circP: {t: '圓周', icon: ICON(`<circle cx="16" cy="16" r="11" fill="none" stroke="#1F5FB0" stroke-width="3"/>`)},
+  straight: {t: '直線段', icon: ICON(`<line x1="3" y1="16" x2="29" y2="16" stroke="#1F5FB0" stroke-width="4" stroke-linecap="round"/>`)},
   sqrS: {t: '小正方形', icon: ICON(`<rect x="10" y="10" width="12" height="12" ${F}/>`)},
   semiH: {t: '斜邊半圓（面積 50.24）', icon: ICON(`<path d="M3 5A16 16 0 0 1 27 29Z" ${F}/>`)},
   rectL: {t: '大長方形', icon: ICON(`<rect x="2" y="7" width="28" height="18" ${F}/>`)},
@@ -1148,6 +1153,9 @@ const CATS5 = [
   {id: 'ring', title: '① 圓環與操場跑道', desc: '外圈減內圈；圓環剪開拉直，也能變成長方形'},
   {id: 'sheep', title: '② 羊吃草與時鐘', desc: '繩子或指針轉過幾度，就掃過圓的幾分之幾'},
   {id: 'flower', title: '③ 四葉花與月牙', desc: '疊起來扣掉重疊；用弓形、花瓣當積木'},
+  {id: 'perim', title: '④ 周長題', desc: '圓周、弧長：把彎彎的線拉直來量'},
+  {id: 'grid', title: '⑤ 數方格估面積', desc: '先數整格和半格估一估，再跟公式比一比'},
+  {id: 'inverse', title: '⑥ 反過來求半徑', desc: '已知面積或圓周，反推半徑是多少'},
 ];
 function ringDrawer(R, r, labelText){
   return function(){
@@ -1346,6 +1354,155 @@ QS5.push(
       lab(268, 136, '藍色月牙 ＝ ？', {'font-size': 15, fill: '#D6336C'});
     } },
 );
+
+// ---- 周長題的「拉直量一量」長條 ----
+function barAct(segs, sayText){
+  svg4.querySelectorAll('.bar4').forEach(n => n.remove());
+  const total = segs.reduce((a, b) => a + b.len, 0), W = 300, x0 = 30, y = 138, h = 22, k = W / total;
+  const g = el('g', {class: 'bar4'}, svg4); let x = x0; const parts = [];
+  segs.forEach(sg => {
+    const w = sg.len * k;
+    const rc = el('rect', {x, y, width: 0, height: h, fill: sg.color, stroke: '#1F2A44', 'stroke-width': 1.5}, g);
+    const t = el('text', {x: x + w / 2, y: y + h + 16, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#1F2A44', opacity: 0}, g); t.textContent = sg.name;
+    parts.push({rc, t, w, x}); x += w;
+  });
+  const tt = el('text', {x: 180, y: y - 8, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: '#D6336C', opacity: 0}, g); tt.textContent = '拉直以後，一共 ' + fmt(total);
+  const t0 = performance.now(), dur = 1600;
+  (function step(now){
+    const kk = Math.min(1, (now - t0) / dur), cum = kk * parts.length;
+    parts.forEach((p, i) => { const f = Math.max(0, Math.min(1, cum - i)); p.rc.setAttribute('width', p.w * f); p.t.setAttribute('opacity', f >= 1 ? 1 : 0); });
+    if (kk < 1) requestAnimationFrame(step); else { tt.setAttribute('opacity', 1); $('say4').innerHTML = sayText; }
+  })(t0);
+}
+const BL_ = '#6FB1F2', OR_ = '#FFC47A';
+QS5.push(
+  { cat: 'perim', keep: true, unit: '公尺', qname: '周長', m1name: '解法一：直徑 × 3.14', text: '一個圓形花圃的半徑是 5 公尺。繞花圃走一圈（圓周）有多長？（π 取 3.14。按下面的綠色按鈕，把圓周拉直量一量，看看圓周是直徑的幾倍。）',
+    answer: 5*2*T, exprs: [['dia','mul','pi']], pool: ['rad','dia','pi','mul'],
+    hints: ['圓周一圈的長度，和直徑有關：圓周 ＝ 直徑 × 圓周率。', '半徑 5，所以直徑 ＝ 5 × 2 ＝ 10。'],
+    sol: ['直徑 ＝ 5 × 2 ＝ 10', '圓周 ＝ 10 × 3.14', '= 31.4 公尺'],
+    alts: [{name: '解法二：半徑 × 2 × 3.14', pool: ['rad','pi','mul','x2'], steps: [{name: '周長', exprs: [['rad','x2','mul','pi']]}],
+      hints: ['直徑是半徑的 2 倍。', '圓周 ＝ 半徑 × 2 × 3.14。'], sol: ['5 × 2 × 3.14', '= 10 × 3.14', '= 31.4 公尺']}],
+    act: {label: '▶ 把圓周拉直量一量', run(){ barAct([{len: 10, color: BL_, name: '直徑 10'}, {len: 10, color: BL_, name: '直徑 10'}, {len: 10, color: BL_, name: '直徑 10'}, {len: 1.4, color: OR_, name: '1.4'}], '圓周拉直後，剛好是 <b>3 個直徑多一點點</b>（約 3.14 個直徑）。所以：<b>圓周 ＝ 直徑 × 3.14</b>。'); }},
+    begin: '先看圖：這個圓的半徑是 5 公尺。按綠色按鈕，把圓周拉直量一量。',
+    draw(){ circ4(100, 66, 48, {fill: '#E3F2FF', stroke: BSTROKE, 'stroke-width': 3}); el('line', {x1: 100, y1: 66, x2: 148, y2: 66, stroke: '#D6336C', 'stroke-width': 3}, svg4);
+      el('circle', {cx: 100, cy: 66, r: 3.5, fill: '#1F2A44'}, svg4); lab(124, 58, '半徑 5', {'font-size': 14, fill: '#D6336C'}); lab(250, 56, '圓周＝繞一圈', {'font-size': 15}); lab(250, 78, '有多長？', {'font-size': 15}); } },
+  { cat: 'perim', keep: true, unit: '公尺', qname: '周長', m1name: '解法一：圓周 ÷ 2 + 直徑', text: '半圓形花壇的直徑是 10 公尺。沿著花壇的邊緣走一圈（彎彎的弧線，再加上直的那一邊），一共要走多遠？（π 取 3.14。按綠色按鈕拉直看看。）',
+    answer: 10*T/2 + 10, exprs: [['circP','d2','plus','dia']], pool: ['circP','dia','rad','d2'],
+    hints: ['半圓的邊緣有兩段：彎的弧線，和直的直徑。', '弧線是整個圓周的一半。'],
+    sol: ['圓周 ＝ 10 × 3.14 ＝ 31.4', '弧線 ＝ 31.4 ÷ 2 ＝ 15.7', '周長 ＝ 15.7 ＋ 10', '= 25.7 公尺'],
+    alts: [{name: '解法二：3.14 × 直徑 ÷ 2 + 直徑', pool: ['pi','mul','dia','d2','plus'], steps: [{name: '周長', exprs: [['pi','mul','dia','d2','plus','dia']]}],
+      hints: ['弧線 ＝ 3.14 × 直徑 ÷ 2。', '再加上直的那一邊（直徑）。'], sol: ['3.14 × 10 ÷ 2 ＋ 10', '= 15.7 ＋ 10', '= 25.7 公尺']}],
+    act: {label: '▶ 把邊緣拉直量一量', run(){ barAct([{len: 15.7, color: BL_, name: '弧線 15.7'}, {len: 10, color: OR_, name: '直徑 10'}], '拉直後：<b>弧線（半個圓周）＋ 直徑</b>。注意：<b>半圓的周長不是只有弧線</b>，直的那一邊也要算！'); }},
+    begin: '半圓的邊緣有兩段，按綠色按鈕把它們拉直量一量。',
+    draw(){ el('path', {d: 'M60 104H160', stroke: '#E07B00', 'stroke-width': 5, 'stroke-linecap': 'round'}, svg4); el('path', {d: 'M60 104A50 50 0 0 1 160 104', fill: '#E3F2FF', stroke: BSTROKE, 'stroke-width': 5}, svg4);
+      lab(110, 124, '直徑 10 公尺', {'font-size': 14}); lab(250, 70, '弧線 ＋ 直邊', {'font-size': 15}); lab(250, 92, '一共有多長？', {'font-size': 15}); } },
+  { cat: 'perim', keep: true, unit: '公分', qname: '周長', m1name: '解法一：圓周 ÷ 4 + 半徑 × 2', text: '半徑 6 公分的扇形，圓心角是 90°（四分之一個圓）。扇形的周長（彎的弧線，加上兩條半徑）是多少？（π 取 3.14。按綠色按鈕拉直看看。）',
+    answer: 2*6*T/4 + 12, exprs: [['circP','d4','plus','rad','x2']], pool: ['circP','rad','dia','d4'],
+    hints: ['扇形的邊緣有三段：一段弧線、兩條半徑。', '90° 是整圈的四分之一，所以弧線是圓周的四分之一。'],
+    sol: ['圓周 ＝ 6 × 2 × 3.14 ＝ 37.68', '弧線 ＝ 37.68 ÷ 4 ＝ 9.42', '兩條半徑 ＝ 6 × 2 ＝ 12', '周長 ＝ 9.42 ＋ 12', '= 21.42 公分'],
+    alts: [{name: '解法二：圓周 ÷ 4 + 直徑', pool: ['circP','dia','d4'], steps: [{name: '周長', exprs: [['circP','d4','plus','dia']]}],
+      hints: ['兩條半徑接起來，剛好是一條直徑。', '周長 ＝ 圓周的四分之一 ＋ 直徑。'], sol: ['圓周 ÷ 4 ＝ 9.42', '兩條半徑 ＝ 一條直徑 ＝ 12', '9.42 ＋ 12', '= 21.42 公分']}],
+    act: {label: '▶ 把邊緣拉直量一量', run(){ barAct([{len: 9.42, color: BL_, name: '弧線 9.42'}, {len: 6, color: OR_, name: '半徑 6'}, {len: 6, color: OR_, name: '半徑 6'}], '拉直後：<b>弧線 ＋ 兩條半徑</b>。扇形的周長，<b>不要忘記那兩條半徑</b>！'); }},
+    begin: '扇形的邊緣有三段，按綠色按鈕把它們拉直量一量。',
+    draw(){ el('path', {d: 'M60 112V40', stroke: '#E07B00', 'stroke-width': 5, 'stroke-linecap': 'round'}, svg4); el('path', {d: 'M60 112H132', stroke: '#E07B00', 'stroke-width': 5, 'stroke-linecap': 'round'}, svg4);
+      el('path', {d: 'M60 40A72 72 0 0 1 132 112L60 112Z', fill: '#E3F2FF', stroke: 'none'}, svg4); el('path', {d: 'M60 40A72 72 0 0 1 132 112', fill: 'none', stroke: BSTROKE, 'stroke-width': 5}, svg4);
+      lab(46, 80, '6', {'font-size': 14}); lab(96, 130, '6', {'font-size': 14}); lab(80, 100, '90°', {'font-size': 12}); lab(250, 70, '弧線 ＋ 兩條半徑', {'font-size': 15}); lab(250, 92, '一共有多長？', {'font-size': 15}); } },
+  { cat: 'perim', keep: true, unit: '公尺', qname: '周長', m1name: '解法一：直線段 × 2 + 圓周', text: '操場跑道：兩條直道各長 20 公尺，兩端各接一個半圓（直徑 10 公尺）。沿著跑道繞一圈，一共有多長？（π 取 3.14。按綠色按鈕拉直看看。）',
+    answer: 20*2 + 10*T, exprs: [['straight','x2','plus','circP'], ['circP','plus','straight','x2']], pool: ['straight','circP','dia','rad'],
+    hints: ['跑道一圈有 4 段：兩條直道、兩個半圓弧。', '兩個半圓弧接起來，剛好是一個完整的圓周。'],
+    sol: ['兩條直道 ＝ 20 × 2 ＝ 40', '兩個半圓 ＝ 一個圓，圓周 ＝ 10 × 3.14 ＝ 31.4', '一圈 ＝ 40 ＋ 31.4', '= 71.4 公尺'],
+    act: {label: '▶ 把跑道拉直量一量', run(){ barAct([{len: 20, color: OR_, name: '直道 20'}, {len: 15.7, color: BL_, name: '半圓 15.7'}, {len: 20, color: OR_, name: '直道 20'}, {len: 15.7, color: BL_, name: '半圓 15.7'}], '拉直後：<b>兩條直道（40）＋ 兩個半圓（合起來是一個圓周 31.4）</b>。'); }},
+    begin: '跑道一圈有 4 段，按綠色按鈕把它們拉直量一量。',
+    draw(){ const x0 = 100, y0 = 40; el('path', {d: `M${x0} ${y0}H${x0 + 80}`, stroke: '#E07B00', 'stroke-width': 5, 'stroke-linecap': 'round'}, svg4); el('path', {d: `M${x0} ${y0 + 40}H${x0 + 80}`, stroke: '#E07B00', 'stroke-width': 5, 'stroke-linecap': 'round'}, svg4);
+      el('path', {d: `M${x0 + 80} ${y0}A20 20 0 0 1 ${x0 + 80} ${y0 + 40}`, fill: 'none', stroke: BSTROKE, 'stroke-width': 5}, svg4); el('path', {d: `M${x0} ${y0 + 40}A20 20 0 0 1 ${x0} ${y0}`, fill: 'none', stroke: BSTROKE, 'stroke-width': 5}, svg4);
+      lab(x0 + 40, y0 - 8, '直道 20 公尺', {'font-size': 13}); lab(x0 + 40, y0 + 60, '半圓直徑 10 公尺', {'font-size': 13}); } },
+);
+
+// ---- 數方格估面積 ----
+function gridQ(n, s, sizeName){
+  let marks = [];
+  const truth = (i, j) => { const far = (i + 1) ** 2 + (j + 1) ** 2, near = i * i + j * j, R2 = n * n; return far <= R2 ? 1 : (near >= R2 ? 0 : 2); };
+  const ox = 30, oy = 22;
+  return { cat: 'grid', custom: true, keep: true, unit: '平方公分', exprs: [[]], pool: [], answer: n * n * T,
+    text: `方格紙上畫了一個四分之一圓（半徑 ${n} 格，每格 1 平方公分）。用方格估面積：完全在圓弧裡面的整個格子，點一下（綠色＝整格）；圓弧穿過的格子，點兩下（黃色＝半格）；在圓弧外面的格子不用點。數完按「檢查」。`,
+    hints: ['整格：這一格的四個角，全部都在圓弧裡面。', '半格：圓弧穿過這一格（一部分在圓內、一部分在圓外）。四個角都在圓外的格子，不算。'],
+    sol: ['四分之一圓 ≈ 整格 ＋ 半格 ÷ 2', '整個圓 ≈ 四分之一圓 × 4', `用公式：${n} × ${n} × 3.14 ＝ ${fmt(n * n * T)}`],
+    draw(){
+      marks = Array(n * n).fill(0);
+      const R = n * s, cx = ox, cy = oy + R;
+      this._cells = [];
+      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+        const x = ox + i * s, y = oy + (n - 1 - j) * s;
+        const rc = el('rect', {x, y, width: s, height: s, fill: '#fff', stroke: '#9CB8D6', 'stroke-width': 1.5, style: 'cursor:pointer'}, svg4);
+        const idx = i * n + j; this._cells.push({rc, i, j});
+        rc.addEventListener('click', () => { marks[idx] = (marks[idx] + 1) % 3; rc.setAttribute('fill', ['#fff', '#8FD3AC', '#FFE08A'][marks[idx]]); rc.setAttribute('stroke', '#9CB8D6'); rc.setAttribute('stroke-width', 1.5); this.live(); });
+      }
+      el('path', {d: `M${cx} ${cy}L${cx} ${oy}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z`, fill: 'rgba(59,142,234,.15)', stroke: BSTROKE, 'stroke-width': 3, 'pointer-events': 'none'}, svg4);
+      this._txt = [lab(ox + R + 36, 48, '整格：0 個', {'text-anchor': 'start', 'font-size': 16}, svg4), lab(ox + R + 36, 76, '半格：0 個', {'text-anchor': 'start', 'font-size': 16}, svg4), lab(ox + R + 36, 112, '', {'text-anchor': 'start', 'font-size': 14, fill: '#1F5FB0'}, svg4), lab(ox + R + 36, 134, '', {'text-anchor': 'start', 'font-size': 14, fill: '#1F5FB0'}, svg4)];
+      this.live();
+    },
+    live(){ const a = marks.filter(m => m === 1).length, b = marks.filter(m => m === 2).length;
+      this._txt[0].textContent = `整格：${a} 個`; this._txt[1].textContent = `半格：${b} 個`;
+      this._txt[2].textContent = `四分之一圓 ≈ ${fmt(a + b / 2)}`; this._txt[3].textContent = `整個圓 ≈ ${fmt((a + b / 2) * 4)}`;
+      $('f4').innerHTML = `<div>(整格 ＋ 半格 ÷ 2) × 4 ＝ (${a} ＋ ${b} ÷ 2) × 4 ＝ ${fmt((a + b / 2) * 4)}</div>`; },
+    init(){ $('say4').innerHTML = `點方格：<b>點一下 ＝ 整格（綠）</b>，<b>點兩下 ＝ 半格（黃）</b>，再點一下取消。`; },
+    customCheck(){
+      let bad = 0;
+      this._cells.forEach(c => { const t = truth(c.i, c.j), m = marks[c.i * n + c.j]; if (t !== m){ bad++; c.rc.setAttribute('stroke', '#D6336C'); c.rc.setAttribute('stroke-width', 3); } else { c.rc.setAttribute('stroke', '#9CB8D6'); c.rc.setAttribute('stroke-width', 1.5); } });
+      const full = this._cells.filter(c => truth(c.i, c.j) === 1).length, half = this._cells.filter(c => truth(c.i, c.j) === 2).length;
+      if (bad){ $('say4').innerHTML = `有 ${bad} 個格子要再想想（紅框）。整格＝四個角都在圓弧裡；半格＝圓弧穿過那一格。`; return; }
+      markSolved4();
+      const est = (full + half / 2) * 4, real = n * n * T;
+      $('say4').innerHTML = `<span class="good">數對了！🎉</span> 整格 ${full} 個、半格 ${half} 個。整個圓約 (${full} ＋ ${half} ÷ 2) × 4 ＝ <b>${fmt(est)}</b> 平方公分。`;
+      $('f4').innerHTML = `<div>用公式算：${n} × ${n} × 3.14 ＝ ${fmt(real)}</div><div class="big">估 ${fmt(est)}，公式 ${fmt(real)}，差 ${fmt(Math.abs(real - est))}：很接近！</div><div style="color:var(--muted);font-size:.95rem">方格越小、越密，估得越準。</div>`;
+    } };
+}
+QS5.push(gridQ(3, 50), gridQ(5, 30));
+
+// ---- 反過來求半徑 ----
+function invQ(o){
+  return { cat: 'inverse', custom: true, keep: true, exprs: [[]], pool: [], answer: o.r, unit: o.unit || '公分', text: o.text, hints: o.hints, sol: o.sol,
+    draw(){ this._g = null; },
+    init(){
+      const box = $('custom4');
+      box.innerHTML = `<div class="row"><label>半徑</label><input id="inv-r" type="range" min="1" max="10" step="1" value="2"><span class="val" id="inv-v">2 公分</span></div><div class="formula" id="inv-f"></div>`;
+      const u = 11, cx = 100, cy = 102;
+      const render = () => {
+        const r = +$('inv-r').value; svg4.innerHTML = '';
+        o.shape(svg4, cx, cy, r * u, r);
+        const now = o.value(r), hot = Math.abs(now - o.target) < 1e-9;
+        lab(268, 36, o.targetLabel, {'font-size': 15, 'font-weight': 800, fill: '#D6336C'}, svg4);
+        lab(268, 68, fmt(o.target), {'font-size': 26, 'font-weight': 800, fill: '#D6336C'}, svg4);
+        lab(268, 104, `現在（半徑 ${r}）`, {'font-size': 14}, svg4);
+        lab(268, 134, fmt(now), {'font-size': 24, 'font-weight': 800, fill: hot ? '#1B7F4F' : '#1F5FB0'}, svg4);
+        lab(268, 162, hot ? '剛好！' : (now < o.target ? '太小了，半徑加大' : '太大了，半徑縮小'), {'font-size': 14, fill: hot ? '#1B7F4F' : '#C2410C'}, svg4);
+        $('inv-v').textContent = r + ' 公分'; $('inv-f').innerHTML = `<div>${o.formulaText(r)}</div>`;
+        if (hot){ markSolved4(); $('say4').innerHTML = `<span class="good">找到了！🎉</span> 半徑是 <b>${r} 公分</b>。`; $('f4').innerHTML = o.sol.map((t, i) => i === o.sol.length - 1 ? `<div class="big">${t}</div>` : `<div>${t}</div>`).join(''); }
+        else { $('f4').innerHTML = ''; $('say4').innerHTML = o.begin; }
+      };
+      $('inv-r').addEventListener('input', render); render();
+    } };
+}
+const inShape = (kind) => (sv, cx, cy, R, r) => {
+  if (kind === 'quarter') el('path', {d: `M${cx} ${cy}L${cx} ${cy - R}A${R} ${R} 0 0 1 ${cx + R} ${cy}Z`, fill: '#E3F2FF', stroke: BSTROKE, 'stroke-width': 3}, sv);
+  else el('circle', {cx, cy, r: R, fill: kind === 'circ' ? 'none' : '#E3F2FF', stroke: BSTROKE, 'stroke-width': kind === 'circ' ? 5 : 3}, sv);
+  el('line', {x1: cx, y1: cy, x2: cx + R * (kind === 'quarter' ? 1 : 0.7071), y2: cy - (kind === 'quarter' ? 0 : R * 0.7071), stroke: '#D6336C', 'stroke-width': 2.5}, sv);
+  lab(cx + R * (kind === 'quarter' ? 0.5 : 0.35), cy - (kind === 'quarter' ? 6 : R * 0.35 + 6), '半徑 ' + r, {'font-size': 13, fill: '#D6336C'}, sv);
+};
+QS5.push(
+  invQ({r: 5, target: 78.5, targetLabel: '圓面積要等於', shape: inShape('disc'), value: r => r * r * T, formulaText: r => `${r} × ${r} × 3.14 ＝ ${fmt(r * r * T)}`,
+    text: '一個圓的面積是 78.5 平方公分，它的半徑是多少公分？（π 取 3.14。拉動滑桿，讓「現在」的面積變成目標的數字。）', begin: '拉動滑桿，讓面積剛好是 78.5。',
+    hints: ['面積 ＝ 半徑 × 半徑 × 3.14。', '反過來：半徑 × 半徑 ＝ 面積 ÷ 3.14。算出來的數，是哪個數乘上自己？'],
+    sol: ['半徑 × 半徑 × 3.14 ＝ 78.5', '半徑 × 半徑 ＝ 78.5 ÷ 3.14 ＝ 25', '5 × 5 ＝ 25，所以半徑是 5 公分']}),
+  invQ({r: 6, target: 28.26, targetLabel: '四分之一圓面積要等於', shape: inShape('quarter'), value: r => r * r * T / 4, formulaText: r => `${r} × ${r} × 3.14 ÷ 4 ＝ ${fmt(r * r * T / 4)}`,
+    text: '一個四分之一圓（90° 的扇形）的面積是 28.26 平方公分，它的半徑是多少公分？（π 取 3.14。拉動滑桿試試看。）', begin: '拉動滑桿，讓四分之一圓的面積剛好是 28.26。',
+    hints: ['四分之一圓面積 ＝ 半徑 × 半徑 × 3.14 ÷ 4。', '先把它乘回 4，變成整個圓：28.26 × 4 ＝ 113.04，再除以 3.14。'],
+    sol: ['半徑 × 半徑 × 3.14 ÷ 4 ＝ 28.26', '半徑 × 半徑 ＝ 28.26 × 4 ÷ 3.14 ＝ 36', '6 × 6 ＝ 36，所以半徑是 6 公分']}),
+  invQ({r: 3, target: 18.84, targetLabel: '圓周要等於', shape: inShape('circ'), value: r => 2 * r * T, formulaText: r => `2 × ${r} × 3.14 ＝ ${fmt(2 * r * T)}`,
+    text: '一個圓的圓周（繞一圈的長度）是 18.84 公分，它的半徑是多少公分？（π 取 3.14。拉動滑桿試試看。）', begin: '拉動滑桿，讓圓周剛好是 18.84。',
+    hints: ['圓周 ＝ 2 × 3.14 × 半徑。', '反過來：半徑 ＝ 圓周 ÷ 3.14 ÷ 2。'],
+    sol: ['2 × 3.14 × 半徑 ＝ 18.84', '半徑 ＝ 18.84 ÷ 3.14 ÷ 2 ＝ 3', '所以半徑是 3 公分']}),
+);
 normalizeSet(QS5, CATS5);
 regRes(QS5);
 const SETS = {
@@ -1367,13 +1524,24 @@ function go4(i){
     : '先看圖、想一想：藍色的面積要怎麼算？把圖形拖進格子，排出算法。卡住了就按「給我提示」。';
   $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4(); renderMethods4();
   $('intro4').classList.toggle('hide', !Q4[i].intro); if (Q4[i].intro) build5(Q4[i].intro, 1);
+  const q = Q4[i], cu = !!q.custom;
+  ['slots4', 'tray4', 'clear4'].forEach(id => { $(id).style.display = cu ? 'none' : ''; });
+  document.querySelector('#lv4 .mine').style.display = cu ? 'none' : '';
+  $('check4').style.display = (cu && !q.customCheck) ? 'none' : ''; $('check4').textContent = cu ? '檢查' : '檢查解法';
+  $('custom4').innerHTML = ''; $('custom4').classList.toggle('hide', !cu);
+  $('act4').style.display = q.act ? '' : 'none'; if (q.act) $('act4').textContent = q.act.label;
+  if (cu && q.init) q.init();
+  else if (q.begin) $('say4').innerHTML = q.begin;
 }
+function markSolved4(){ solved4.add(cur4); nav4(); }
+$('act4').addEventListener('click', () => { const q = Q4[cur4]; if (q.act) q.act.run(); });
 function showSol4(){
   const q = Q4[cur4];
   $('f4').innerHTML = q.sol.map((t, i) => i === q.sol.length - 1 ? `<div class="big">${t}</div>` : `<div>${t}</div>`).join('');
 }
 $('check4').addEventListener('click', () => {
   const q = Q4[cur4];
+  if (q.customCheck){ q.customCheck(); return; }
   if (fill4.some(r => r.some(v => !v))){ $('say4').textContent = '還有格子是空的喔！'; return; }
   let all = true; const okSteps = [];
   q.steps.forEach((st, si) => {
@@ -1384,7 +1552,7 @@ $('check4').addEventListener('click', () => {
   if (all){
     solved4.add(cur4); if (q.methods) mset4.add(cur4 + '-' + q.mi); nav4(); showSol4(); renderMethods4();
     const other = q.methods && q.methods.findIndex((m, mi) => !mset4.has(cur4 + '-' + mi));
-    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} ${q.unit || '平方公分'}（下面是算式）。` +
+    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> ${q.qname || '面積'} = ${fmt(q.answer)} ${q.unit || '平方公分'}（下面是算式）。` +
       (q.methods && other >= 0 ? `這題還有另一種解法，點上面的「${q.methods[other].name}」也試試！` : (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '全部題目完成，好棒！'));
   } else {
     $('say4').innerHTML = (q.steps.length > 1 && okSteps.length ? `第 ${okSteps.join('、')} 步對了！` : '') + '還差一點！綠色的格子是對的，紅色的再想想。按「給我提示」看看。';
