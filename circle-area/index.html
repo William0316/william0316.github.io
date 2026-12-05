@@ -85,6 +85,7 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
     <button class="tab" role="tab" id="tab2" aria-selected="false">② 切扇形</button>
     <button class="tab" role="tab" id="tab3" aria-selected="false">③ 葉形</button>
     <button class="tab" role="tab" id="tab4" aria-selected="false">④ 複合圖形</button>
+    <button class="tab" role="tab" id="tab5" aria-selected="false">⑤ 應用與變化</button>
   </div>
 
   <!-- 第一關 -->
@@ -129,12 +130,12 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 
   <!-- 第四關 -->
   <section class="card hide" id="lv4">
-    <p class="goal">複合圖形：拖圖形，排出算面積的方法！</p>
+    <p class="goal" id="goal4">複合圖形：拖圖形，排出算面積的方法！</p>
     <div class="qnav" id="qnav"></div>
     <div class="qtext" id="qtext"></div>
     <div class="intro hide" id="intro4">
       <div class="introhead">🔍 先認識形狀：切開、拼拼看</div>
-      <div class="btns" style="margin-top:0"><button class="chip" id="i1">① 小弧形是什麼？</button><button class="chip" id="i2">② 刀葉形是什麼？</button></div>
+      <div class="btns" style="margin-top:0"><button class="chip" id="i1">① 小弧形是什麼？</button><button class="chip" id="i2">② 刀葉形是什麼？</button><button class="chip" id="play5" style="display:none;background:#2EB872;border-color:#2EB872;color:#fff">▶ 剪開、拉直</button></div>
       <svg id="svg5" viewBox="0 0 360 190" role="img" aria-label="認識小弧形與刀葉形"></svg>
       <div class="say" id="say5"></div>
     </div>
@@ -172,12 +173,14 @@ function el(tag, attrs, parent){
 }
 
 /* ---------- 分頁 ---------- */
-const tabs = [$('tab1'), $('tab2'), $('tab3'), $('tab4')];
-const levels = [$('lv1'), $('lv2'), $('lv3'), $('lv4')];
+const tabs = [$('tab1'), $('tab2'), $('tab3'), $('tab4'), $('tab5')];
+const levels = [$('lv1'), $('lv2'), $('lv3'), $('lv4'), $('lv4')];
 tabs.forEach((t, i) => t.addEventListener('click', () => {
   tabs.forEach((x, j) => x.setAttribute('aria-selected', String(i === j)));
-  levels.forEach((l, j) => l.classList.toggle('hide', i !== j));
+  levels.forEach(l => l.classList.toggle('hide', l !== levels[i]));
+  if (i >= 3 && typeof setSet4 === 'function') setSet4(i === 3 ? 4 : 5);
 }));
+
 
 /* ---------- 第一關：切圓拼長方形 ---------- */
 const NS_LIST = [4, 8, 16, 32];
@@ -484,7 +487,7 @@ build3();
 /* ---------- 第四關：複合圖形 ---------- */
 const svg4 = $('svg4');
 let cur4 = 0, hint4 = 0, pieces4 = [];
-const solved4 = new Set();
+let solved4 = new Set();
 function lab(x, y, t, o, sv = svg4){ const e = el('text', Object.assign({x, y, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#1F2A44'}, o || {}), sv); e.textContent = t; return e; }
 function circ4(cx, cy, r, attrs){ return el('circle', Object.assign({cx, cy, r}, attrs), svg4); }
 const BLUE = '#6FB1F2', BSTROKE = '#1F5FB0', REMOVED = '#FFB3C6', WHITE = '#fff';
@@ -518,7 +521,7 @@ function mkPiece(d, fill, stroke, home, target, sv = svg4){
   return {node, x: home.x, y: home.y, home, target, placed: false};
 }
 const T = 3.14;
-const Q4 = [
+const QS4 = [
   { cat: 'sub', m1name: '解法一：正方形 − 圓（4 個四分之一圓拼成圓）', alts: [{name: '解法二：正方形 − 四分之一圓 × 4', pool: ['quarter','x4'],
         steps: [{name: '面積', exprs: [['sqr','minus','quarter','x4']]}],
         hints: ['不用先拼成圓，也可以直接把 4 個角各算一次再扣掉。', '每個角是一個四分之一圓，一共有 4 個。'],
@@ -856,24 +859,28 @@ const Q4 = [
       }));
     } },
 ];
-const CATS = [
+const CATS4 = [
   {id: 'sub', title: '① 大減小', desc: '外面一大塊，減掉裡面挖掉的小塊'},
   {id: 'move', title: '② 搬一搬', desc: '把凸出去的一塊，搬去補凹進去的地方'},
   {id: 'add', title: '③ 拆開加起來', desc: '拆成幾個簡單的圖形，個別算再加或乘'},
   {id: 'leaf', title: '④ 扇葉形（多步驟）', desc: '一步一步算出「角落、小弧形、刀葉形」，再拿來用'},
 ];
-// 依類別排序（同類別保持原順序）、去掉題號前綴、整理成「步驟」
-Q4.forEach((q, i) => { q._i = i; q.text = q.text.replace(/^\(\d+\)\s*/, ''); });
-Q4.sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat) || a._i - b._i);
+let Q4 = QS4, CATS = CATS4;
 function applyMethod(q, mi){
   q.mi = mi; const m = q.methods[mi];
   q.steps = m.steps; q.sol = m.sol; q.hints = m.hints; q.exprs = m.steps[m.steps.length - 1].exprs; q.mpool = m.pool || [];
 }
-Q4.forEach(q => { if (q.alts){
-  const first = {name: q.m1name, steps: q.steps || [{name: '面積', exprs: q.exprs}], hints: q.hints, sol: q.sol, pool: []};
-  q.methods = [first].concat(q.alts);
-} });
-Q4.forEach(q => { if (q.methods) applyMethod(q, 0); else { if (!q.steps) q.steps = [{name: '面積', exprs: q.exprs}]; q.exprs = q.steps[q.steps.length - 1].exprs; } });
+// 依類別排序（同類別保持原順序）、去掉題號前綴、整理成「步驟」與「多種解法」
+function normalizeSet(list, cats){
+  list.forEach((q, i) => { q._i = i; q.text = q.text.replace(/^\(\d+\)\s*/, ''); });
+  list.sort((a, b) => cats.findIndex(c => c.id === a.cat) - cats.findIndex(c => c.id === b.cat) || a._i - b._i);
+  list.forEach(q => { if (q.alts){
+    const first = {name: q.m1name, steps: q.steps || [{name: '面積', exprs: q.exprs}], hints: q.hints, sol: q.sol, pool: []};
+    q.methods = [first].concat(q.alts);
+  } });
+  list.forEach(q => { if (q.methods) applyMethod(q, 0); else { if (!q.steps) q.steps = [{name: '面積', exprs: q.exprs}]; q.exprs = q.steps[q.steps.length - 1].exprs; } });
+}
+normalizeSet(QS4, CATS4);
 function build4(){
   const q = Q4[cur4];
   svg4.innerHTML = ''; pieces4 = [];
@@ -909,12 +916,16 @@ const TOKS = {
   twelfth: {t: '十二分之一圓', icon: ICON(`<path d="M3 27H29A26 26 0 0 0 27 14Z" ${F}/>`)},
   rtri: {t: '等腰直角三角形', icon: ICON(`<path d="M5 27V5L27 27Z" ${F}/>`)},
   tri: {t: '正三角形', icon: ICON(`<path d="M3 27H29L16 5Z" ${F}/>`)},
+  rectL: {t: '大長方形', icon: ICON(`<rect x="2" y="7" width="28" height="18" ${F}/>`)},
+  rectS: {t: '小長方形', icon: ICON(`<rect x="4" y="11" width="24" height="10" ${F}/>`)},
+  strip: {t: '長條', icon: ICON(`<rect x="2" y="14" width="28" height="4" ${F}/>`)},
   mid: {t: '第 14 題的形狀', icon: ICON(`<path d="M16 3Q22 10 29 16Q22 22 16 29Q10 22 3 16Q10 10 16 3Z" ${F}/>`)},
   trap: {t: '梯形', icon: ICON(`<path d="M2 25L9 7H23L30 25Z" ${F}/>`)},
-  plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, x3: {t: '× 3', op: true}, x4: {t: '× 4', op: true}, x9: {t: '× 9', op: true}, d2: {t: '÷ 2', op: true},
+  plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, x3: {t: '× 3', op: true}, x4: {t: '× 4', op: true}, x9: {t: '× 9', op: true}, d3: {t: '÷ 3', op: true}, d4: {t: '÷ 4', op: true}, d6: {t: '÷ 6', op: true}, d2: {t: '÷ 2', op: true},
 };
 const OPS = ['plus', 'minus', 'x2', 'd2'];
-Q4.forEach(q => (q.methods ? q.methods.map(m => m.steps) : [q.steps]).forEach(sts => sts.slice(0, -1).forEach(st => { TOKS[st.key] = {t: st.name}; })));
+function regRes(list){ list.forEach(q => (q.methods ? q.methods.map(m => m.steps) : [q.steps]).forEach(sts => sts.slice(0, -1).forEach(st => { TOKS[st.key] = {t: st.name}; }))); }
+regRes(QS4);
 function tokEl(k){
   const d = TOKS[k], e = document.createElement('span');
   e.className = 'tok' + (d.op ? ' op' : ''); e.dataset.k = k;
@@ -981,8 +992,18 @@ const INTRO_BTNS = {
   k13: ['① 角落是什麼？', '② 葉形是什麼？'],
   k14: ['① 小弧形是什麼？', '② 刀葉形是什麼？'],
   k15: ['① 兩片葉形疊起來', '② 重疊的中間是什麼？'],
+  ring: ['① 圓環剪開拉直', '② 圓孔拖出來'],
 };
 function introCfg(key, st){
+  if (key === 'ring'){
+    if (st === 1) return {kind: 'unroll'};
+    const R = 10, r = 6, ro = 56, ri = ro * r / R, y = 92, cp = (x, yy, rr) => `M${x - rr} ${yy}A${rr} ${rr} 0 1 0 ${x + rr} ${yy}A${rr} ${rr} 0 1 0 ${x - rr} ${yy}Z`;
+    return {slot: {x: 268, y}, slotD: cp(0, 0, ri), slotName: '圓孔', w: 0, lblY: 172,
+      statics: [{d: cp(0, 0, ro) + cp(0, 0, ri), at: {x: 96, y}, rule: 'evenodd', fill: '#6FB1F2', stroke: '#1F5FB0'}],
+      prompt: '這是一個<b>圓環</b>（外圓半徑 10、圓孔半徑 6）。把中間白色的圓孔拖到右邊的虛線框。',
+      done: '圓孔拿出來了！<br>所以<b>圓環 ＝ 大圓 − 圓孔（小圓）</b>。',
+      pieces: [{d: cp(0, 0, ri), fill: '#FFFFFF', stroke: '#1F5FB0', home: {x: 96, y}, nm: '圓孔', cx: 0}]};
+  }
   const f = n => Math.round(n * 100) / 100, k = Math.sqrt(3) / 2;
   const ORG = '#FFC47A', OS = '#C2410C', BL = '#6FB1F2', BS = '#1F5FB0', PALE = '#BFD9F5';
   if (key === 'k13'){
@@ -1031,8 +1052,10 @@ function build5(key, st){
   const bt = INTRO_BTNS[key]; $('i1').textContent = bt[0]; $('i2').textContent = bt[1];
   $('i1').classList.toggle('on', st === 1); $('i2').classList.toggle('on', st === 2);
   const cfg = introCfg(key, st), D = '#9CB8D6';
+  $('play5').style.display = cfg.kind === 'unroll' ? '' : 'none';
+  if (cfg.kind === 'unroll'){ unroll5.prog = 0; unroll5.target = 0; $('play5').textContent = '▶ 剪開、拉直'; buildUnroll5(); $('say5').innerHTML = '這是一個<b>圓環</b>（外圓半徑 10、內圓半徑 6）。按「剪開、拉直」，看它會變成什麼形狀。'; return; }
   el('path', {d: cfg.slotD, transform: `translate(${cfg.slot.x} ${cfg.slot.y})`, fill: 'none', stroke: D, 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg5);
-  (cfg.statics || []).forEach(t => el('path', {d: t.d, transform: `translate(${cfg.slot.x} ${cfg.slot.y})`, fill: t.fill, stroke: '#D6336C', 'stroke-width': 1.5}, svg5));
+  (cfg.statics || []).forEach(t => el('path', {d: t.d, transform: `translate(${(t.at || cfg.slot).x} ${(t.at || cfg.slot).y})`, fill: t.fill, 'fill-rule': t.rule || 'nonzero', stroke: t.stroke || '#D6336C', 'stroke-width': 1.5}, svg5));
   const lblY = cfg.lblY || cfg.slot.y + 92, topY = cfg.slot.y - (cfg.w > 0 && key !== 'k14' ? cfg.w : 94) - 8;
   const lx = cfg.slot.x + (cfg.w > 0 ? cfg.w / 2 : cfg.w);
   lab(lx, lblY, cfg.slotName, null, svg5); lab(lx, Math.max(topY, 16), '拖到這裡', null, svg5);
@@ -1046,9 +1069,44 @@ function build5(key, st){
   }, svg5));
   $('say5').innerHTML = cfg.prompt;
 }
+
+/* ---- 圓環剪開拉直（像第一關的圓拼長方形） ---- */
+const unroll5 = {prog: 0, target: 0, anim: null};
+function buildUnroll5(){
+  svg5.innerHTML = '';
+  const n = 24, R = 60, r = 36, a = Math.PI / n, cx = 180, cy = 95, pitch = (R + r) * Math.sin(a), x0 = 180 - ((n - 1) * pitch) / 2, yb = 84 + R * Math.cos(a);
+  const sA = Math.sin(a), cA = Math.cos(a), f = v => Math.round(v * 100) / 100, prog = unroll5.prog;
+  const d = `M${f(-R * sA)} ${f(-R * cA)}A${R} ${R} 0 0 1 ${f(R * sA)} ${f(-R * cA)}L${f(r * sA)} ${f(-r * cA)}A${r} ${r} 0 0 0 ${f(-r * sA)} ${f(-r * cA)}Z`;
+  for (let i = 0; i < n; i++){
+    const odd = i % 2 === 1; let a0 = (2 * i + 1) * a * 180 / Math.PI; if (a0 > 180) a0 -= 360;
+    const ex = x0 + i * pitch, ey = odd ? yb - (R + r) * cA : yb, ea = odd ? (a0 >= 0 ? 180 : -180) : 0;
+    const x = cx + (ex - cx) * prog, y = cy + (ey - cy) * prog, ang = a0 + (ea - a0) * prog;
+    el('path', {d, transform: `translate(${f(x)} ${f(y)}) rotate(${f(ang)})`, fill: odd ? '#FF9F43' : '#3B8EEA', stroke: '#fff', 'stroke-width': 1, 'stroke-linejoin': 'round'}, svg5);
+  }
+  if (prog >= 0.999){
+    const left = x0 - R * sA, right = x0 + (n - 1) * pitch + R * sA, top = yb - R * cA, bottom = yb - r * cA;
+    el('line', {x1: left, y1: bottom + 12, x2: right, y2: bottom + 12, stroke: '#2EB872', 'stroke-width': 3}, svg5);
+    lab(180, bottom + 30, '長 ＝ （外圓周 ＋ 內圓周）÷ 2', {fill: '#1B7F4F'}, svg5);
+    el('line', {x1: left - 8, y1: top, x2: left - 8, y2: bottom, stroke: '#FF6B8A', 'stroke-width': 3}, svg5);
+    lab(left - 12, (top + bottom) / 2 + 4, '寬', {'text-anchor': 'end', fill: '#D6336C'}, svg5);
+  }
+}
+$('play5').addEventListener('click', () => {
+  if (unroll5.anim) cancelAnimationFrame(unroll5.anim);
+  const from = unroll5.prog, to = from < 0.5 ? 1 : 0, t0 = performance.now(), dur = 1800;
+  $('play5').textContent = to ? '↩ 還原成圓環' : '▶ 剪開、拉直';
+  (function step(now){
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    unroll5.prog = from + (to - from) * e; buildUnroll5();
+    if (k < 1) unroll5.anim = requestAnimationFrame(step);
+    else $('say5').innerHTML = to
+      ? '拼好了！一個長方形：<br>外圓周 ＝ 2 × 3.14 × 10 ＝ 62.8；內圓周 ＝ 2 × 3.14 × 6 ＝ 37.68<br>長 ＝ (62.8 ＋ 37.68) ÷ 2 ＝ 50.24；寬 ＝ 10 − 6 ＝ 4<br>面積 ＝ 50.24 × 4 ＝ <b>200.96</b>，跟「大圓 − 小圓」算出來的一樣！'
+      : '還原了。再按一次「剪開、拉直」看看。';
+  })(t0);
+});
 $('i1').addEventListener('click', () => build5(curIntro, 1));
 $('i2').addEventListener('click', () => build5(curIntro, 2));
-const mset4 = new Set();
+let mset4 = new Set();
 function renderMethods4(){
   const q = Q4[cur4], box = $('methods4'); box.innerHTML = '';
   if (!q.methods){ box.style.display = 'none'; return; }
@@ -1065,6 +1123,168 @@ function setMethod4(mi){
   fill4 = q.steps.map(st => Array(st.exprs[0].length).fill(null));
   $('f4').innerHTML = ''; $('say4').innerHTML = `換成「${q.methods[mi].name}」：把圖形拖進格子，排出這種解法。`;
   buildTray4(); renderSlots4(); renderMethods4();
+}
+const QS5 = [];
+
+/* ================= 第五關：應用與變化 ================= */
+const cpath = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${rr} ${rr} 0 1 0 ${x - rr} ${y}Z`;
+const CATS5 = [
+  {id: 'ring', title: '① 圓環與操場跑道', desc: '外圈減內圈；圓環剪開拉直，也能變成長方形'},
+  {id: 'sheep', title: '② 羊吃草與時鐘', desc: '繩子或指針轉過幾度，就掃過圓的幾分之幾'},
+];
+function ringDrawer(R, r, labelText){
+  return function(){
+    const ro = 62, ri = ro * r / R, cx = 105, cy = 92, sx = 275;
+    el('path', {d: cpath(cx, cy, ro) + cpath(cx, cy, ri), 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+    circ4(sx, cy, ri, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'});
+    lab(sx, Math.max(cy - ri - 10, 14), '拖到這裡'); lab(cx, cy + ro + 24, labelText);
+    const pc = mkPiece(cpath(0, 0, ri), WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: cy}); pieces4.push(pc);
+    drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '圓孔拿出來了！圓環 ＝ <b>大圓 − 圓孔（小圓）</b>。'; } });
+  };
+}
+// 拖動圓點讓繩子（或指針）轉動，掃出扇形
+function sweepDraw(cfg){
+  const {cx, cy, R, start, max, unit} = cfg, rad = d => d * Math.PI / 180;
+  svg4.dataset.sweep = JSON.stringify({cx, cy, R, start, max});
+  const pt = d => [Math.round((cx + R * Math.sin(rad(d))) * 100) / 100, Math.round((cy - R * Math.cos(rad(d))) * 100) / 100];
+  circ4(cx, cy, R, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 1.5, 'stroke-dasharray': '4 4'});
+  cfg.env();
+  const sec = el('path', {fill: 'rgba(46,184,114,.55)', stroke: '#1B7F4F', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+  const rope = el('line', {x1: cx, y1: cy, stroke: cfg.ropeColor || '#8A5A00', 'stroke-width': 3, 'stroke-linecap': 'round'}, svg4);
+  el('circle', {cx, cy, r: 4, fill: '#1F2A44'}, svg4);
+  const handle = el('circle', {r: 14, fill: '#FF6B8A', stroke: '#fff', 'stroke-width': 4, style: 'cursor:grab;touch-action:none'}, svg4);
+  const info = lab(8, 18, '', {'text-anchor': 'start', 'font-size': 14}, svg4);
+  let t = 0;
+  const render = () => {
+    const [x0, y0] = pt(start), [x1, y1] = pt(start + t);
+    sec.setAttribute('d', t <= 0 ? '' : `M${cx} ${cy}L${x0} ${y0}A${R} ${R} 0 ${t > 180 ? 1 : 0} 1 ${x1} ${y1}Z`);
+    rope.setAttribute('x2', x1); rope.setAttribute('y2', y1); handle.setAttribute('cx', x1); handle.setAttribute('cy', y1);
+    info.textContent = cfg.label(t);
+    $('say4').innerHTML = t >= max ? cfg.done : (t > 0 ? cfg.progress(t) : cfg.begin);
+  };
+  handle.addEventListener('pointerdown', ev => {
+    handle.setPointerCapture(ev.pointerId);
+    const move = e => {
+      const q = svg4.createSVGPoint(); q.x = e.clientX; q.y = e.clientY;
+      const p = q.matrixTransform(svg4.getScreenCTM().inverse());
+      let th = Math.atan2(p.x - cx, -(p.y - cy)) * 180 / Math.PI; if (th < 0) th += 360;
+      let raw = ((th - start) % 360 + 360) % 360;
+      let v = raw > max ? ((raw - max) < (360 - raw) ? max : 0) : raw;
+      v = Math.min(max, Math.round(v / unit) * unit);
+      if (v !== t){ t = v; render(); }
+    };
+    const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+    handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+  });
+  render();
+}
+const wallLine = (x1, y1, x2, y2) => el('line', {x1, y1, x2, y2, stroke: '#6B4F2A', 'stroke-width': 7, 'stroke-linecap': 'round'}, svg4);
+const clockFace = (cx, cy) => {
+  const F = 78;
+  circ4(cx, cy, F, {fill: '#fff', stroke: '#1F2A44', 'stroke-width': 3});
+  for (let i = 0; i < 12; i++){
+    const a = i * Math.PI / 6, r1 = i % 3 === 0 ? F - 14 : F - 8;
+    el('line', {x1: cx + (F - 3) * Math.sin(a), y1: cy - (F - 3) * Math.cos(a), x2: cx + r1 * Math.sin(a), y2: cy - r1 * Math.cos(a), stroke: '#1F2A44', 'stroke-width': i % 3 === 0 ? 3 : 1.5}, svg4);
+  }
+  [[12, 0], [3, 90], [6, 180], [9, 270]].forEach(([n, d]) => lab(cx + (F - 26) * Math.sin(d * Math.PI / 180), cy - (F - 26) * Math.cos(d * Math.PI / 180) + 5, String(n), {'font-size': 15}, svg4));
+};
+QS5.push(
+  { cat: 'ring', intro: 'ring', text: '墊圈（鐵環）的外圓半徑 10 公分，中間圓孔半徑 6 公分。鐵環本身（藍色）的面積是多少？（把中間的圓孔拖出來看看。第一次看到圓環？先在下面的「先認識形狀」把圓環剪開拉直。）',
+    answer: 10*10*T - 6*6*T, exprs: [['big','minus','small']], pool: ['big','small','sqr','circ'], tint: true,
+    hints: ['圓環 ＝ 大圓 − 中間挖掉的小圓。把圓孔拖到右邊看看。', '大圓半徑 10，小圓半徑 6，不要把兩個半徑搞混。'],
+    sol: ['10 × 10 × 3.14 − 6 × 6 × 3.14', '= 314 − 113.04', '= 200.96 平方公分'],
+    draw: ringDrawer(10, 6, '外圓半徑 10　圓孔半徑 6') },
+  { cat: 'ring', text: '光碟的半徑是 5 公分，中間的圓孔半徑是 1 公分。光碟能存資料的部分（藍色）面積是多少？（把中間的圓孔拖出來看看！）',
+    answer: 5*5*T - 1*1*T, exprs: [['big','minus','small']], pool: ['big','small','rect','circ'], tint: true,
+    hints: ['光碟 ＝ 整張光碟（大圓）− 中間的圓孔（小圓）。', '大圓半徑 5，圓孔半徑只有 1。'],
+    sol: ['5 × 5 × 3.14 − 1 × 1 × 3.14', '= 78.5 − 3.14', '= 75.36 平方公分'],
+    draw: ringDrawer(5, 1, '光碟半徑 5　圓孔半徑 1') },
+  { cat: 'ring', intro: 'ring', unit: '平方公尺', text: '操場跑道：內場是長 20 公尺、寬 10 公尺的長方形，左右兩端各接一個半圓（半徑 5 公尺）；跑道寬 2 公尺，圍在內場外面一圈。跑道（藍色）的面積是多少？（π 取 3.14。把內場拖出來看看。）',
+    answer: 20*14 + 7*7*T - (20*10 + 5*5*T),
+    pool: ['rectL','rectS','strip','big','small'], tint: true,
+    methods: [
+      {name: '解法一：外圈 − 內場',
+       steps: [{name: '外圈', key: 'outer', exprs: [['rectL','plus','big']]}, {name: '內場', key: 'inner', exprs: [['rectS','plus','small']]}, {name: '跑道面積', exprs: [['outer','minus','inner']]}],
+       hints: ['跑道 ＝ 外面一圈的大形狀 − 裡面的內場。', '外圈：長 20 寬 14 的長方形＋左右兩個半圓（拼成半徑 7 的圓）；內場：長 20 寬 10 的長方形＋半徑 5 的圓。'],
+       sol: ['外圈 ＝ 20 × 14 + 7 × 7 × 3.14', '= 280 + 153.86 = 433.86', '內場 ＝ 20 × 10 + 5 × 5 × 3.14', '= 200 + 78.5 = 278.5', '跑道 ＝ 433.86 − 278.5', '= 155.36 平方公尺']},
+      {name: '解法二：圓環 ＋ 長條 × 2',
+       steps: [{name: '圓環', key: 'ringT', exprs: [['big','minus','small']]}, {name: '跑道面積', exprs: [['ringT','plus','strip','x2']]}],
+       hints: ['兩端的半圓拼起來是一個圓環；上下兩邊是兩條一樣的長條。', '圓環 ＝ 大圓（半徑 7）− 小圓（半徑 5）；長條是長 20、寬 2。'],
+       sol: ['圓環 ＝ 7 × 7 × 3.14 − 5 × 5 × 3.14', '= 153.86 − 78.5 = 75.36', '兩條長條 ＝ 20 × 2 × 2 ＝ 80', '跑道 ＝ 75.36 + 80', '= 155.36 平方公尺']},
+    ],
+    draw(){
+      const u = 4, xc = 180, cy = 50, cy2 = 138;
+      const track = (rr, hl) => `M${-hl} ${-rr}H${hl}A${rr} ${rr} 0 0 1 ${hl} ${rr}H${-hl}A${rr} ${rr} 0 0 1 ${-hl} ${-rr}Z`;
+      const outer = track(7 * u, 10 * u), inner = track(5 * u, 10 * u);
+      el('path', {d: outer + inner, transform: `translate(${xc} ${cy})`, 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      el('path', {d: inner, transform: `translate(${xc} ${cy2})`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(xc, cy2 - 5 * u - 8, '內場拖到這裡'); lab(xc, cy2 + 5 * u + 22, '內場：長 20 寬 10 半徑 5　跑道寬 2');
+      const pc = mkPiece(inner, WHITE, '#D6336C', {x: xc, y: cy}, {x: xc, y: cy2}); pieces4.push(pc);
+      drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '內場拿出來了！剩下藍色的就是 <b>外圈 − 內場</b>。'; } });
+    } },
+  { cat: 'sheep', keep: true, unit: '平方公尺', m1name: '解法一：四分之一圓', text: '羊被一條 6 公尺長的繩子拴在牆角（兩面牆互相垂直），羊在牆的裡側。羊能吃到的草地面積是多少？（π 取 3.14。拖動粉紅圓點，讓繩子轉一轉！）',
+    answer: 6*6*T/4, exprs: [['quarter']], pool: ['quarter','semi','circ','sqr'],
+    hints: ['繩子被兩面牆擋住，只能轉 90°（直角）。', '90° 是整圈 360° 的四分之一。'],
+    sol: ['6 × 6 × 3.14 ÷ 4', '= 113.04 ÷ 4', '= 28.26 平方公尺'],
+    alts: [{name: '解法二：圓 ÷ 4', pool: ['circ','d4'], steps: [{name: '面積', exprs: [['circ','d4']]}],
+      hints: ['先想像繩子轉一整圈是個圓，再除以幾？', '90° 是 360° 的 1/4。'], sol: ['6 × 6 × 3.14 ÷ 4', '= 113.04 ÷ 4', '= 28.26 平方公尺']}],
+    draw(){ sweepDraw({cx: 112, cy: 122, R: 66, start: 0, max: 90, unit: 5,
+      env(){ wallLine(112, 122, 112, 22); wallLine(112, 122, 300, 122); lab(240, 100, '繩長 6 公尺', null, svg4); },
+      label: t => `繩子轉了 ${t}°`, begin: '拖動粉紅圓點，讓繩子轉一轉，看看羊能吃到哪裡。',
+      progress: t => `繩子轉了 ${t}°（整圈的 ${t}/360）⋯⋯繼續轉！`,
+      done: '轉到牆擋住了！這 <b>90°</b> 是整個圓的 <b>1/4</b>，草地 ＝ <b>四分之一圓</b>。' }); } },
+  { cat: 'sheep', keep: true, unit: '平方公尺', m1name: '解法一：半圓', text: '羊被一條 4 公尺長的繩子拴在一面長牆的中間，羊在牆的一側。羊能吃到的草地面積是多少？（π 取 3.14。拖動粉紅圓點，讓繩子轉一轉！）',
+    answer: 4*4*T/2, exprs: [['semi']], pool: ['quarter','semi','circ','sqr'],
+    hints: ['繩子被一直線的牆擋住，只能轉半圈（180°）。', '180° 是整圈的一半。'],
+    sol: ['4 × 4 × 3.14 ÷ 2', '= 50.24 ÷ 2', '= 25.12 平方公尺'],
+    alts: [{name: '解法二：圓 ÷ 2', pool: ['circ'], steps: [{name: '面積', exprs: [['circ','d2']]}],
+      hints: ['先想像繩子轉一整圈是個圓，再除以幾？', '180° 是 360° 的 1/2。'], sol: ['4 × 4 × 3.14 ÷ 2', '= 50.24 ÷ 2', '= 25.12 平方公尺']}],
+    draw(){ sweepDraw({cx: 180, cy: 128, R: 60, start: 270, max: 180, unit: 5,
+      env(){ wallLine(30, 128, 330, 128); lab(180, 156, '牆（羊在牆的上方）　繩長 4 公尺', null, svg4); },
+      label: t => `繩子轉了 ${t}°`, begin: '拖動粉紅圓點，讓繩子轉一轉，看看羊能吃到哪裡。',
+      progress: t => `繩子轉了 ${t}°（整圈的 ${t}/360）⋯⋯繼續轉！`,
+      done: '轉到牆擋住了！這 <b>180°</b> 是整個圓的 <b>1/2</b>，草地 ＝ <b>半圓</b>。' }); } },
+  { cat: 'sheep', keep: true, unit: '平方公尺', m1name: '解法一：四分之一圓 × 3', text: '羊被一條 4 公尺長的繩子拴在一棟房子的外牆角（房子是長方形），羊在房子的外面。羊能吃到的草地面積是多少？（π 取 3.14。拖動粉紅圓點，讓繩子繞一圈！）',
+    answer: 4*4*T*3/4, exprs: [['quarter','x3']], pool: ['quarter','circ','sqr','x3'],
+    hints: ['房子擋住一個直角（90°），繩子可以轉的是剩下的 270°。', '270° 是 3 個 90°，也是整圈減掉一個 90°。'],
+    sol: ['4 × 4 × 3.14 ÷ 4 × 3', '= 12.56 × 3', '= 37.68 平方公尺'],
+    alts: [{name: '解法二：圓 − 四分之一圓', pool: ['circ','quarter'], steps: [{name: '面積', exprs: [['circ','minus','quarter']]}],
+      hints: ['整圈減掉被房子擋住的那一個直角。', '被擋住的是 1/4 個圓。'], sol: ['4 × 4 × 3.14 − 4 × 4 × 3.14 ÷ 4', '= 50.24 − 12.56', '= 37.68 平方公尺']}],
+    draw(){ sweepDraw({cx: 130, cy: 78, R: 50, start: 180, max: 270, unit: 5,
+      env(){ el('rect', {x: 130, y: 78, width: 170, height: 96, fill: '#C9CED6', stroke: '#6B4F2A', 'stroke-width': 4}, svg4); lab(215, 130, '房子', {'font-size': 16}, svg4); lab(60, 178, '繩長 4 公尺', null, svg4); },
+      label: t => `繩子轉了 ${t}°`, begin: '繩子從房子的左牆開始，拖動粉紅圓點繞著房子轉。',
+      progress: t => `繩子轉了 ${t}°（整圈的 ${t}/360）⋯⋯繼續轉！`,
+      done: '轉到房子另一面牆了！一共轉了 <b>270°</b> ＝ <b>3 個直角</b>，也就是 <b>3/4 個圓</b>。' }); } },
+  { cat: 'sheep', keep: true, unit: '平方公分', m1name: '分針走 20 分鐘', text: '時鐘的分針長 6 公分。分針從 12 走到 4，一共走了 20 分鐘，分針掃過的面積是多少？（π 取 3.14。拖動粉紅圓點，讓分針走一走！）',
+    answer: 6*6*T/3, exprs: [['circ','d3']], pool: ['circ','sqr','d3','d6'],
+    hints: ['分針走一圈是 60 分鐘，走 20 分鐘是一圈的幾分之幾？', '20 ÷ 60 ＝ 1/3，所以掃過的是整個圓的 1/3。'],
+    sol: ['6 × 6 × 3.14 ÷ 3', '= 113.04 ÷ 3', '= 37.68 平方公分'],
+    draw(){ sweepDraw({cx: 180, cy: 106, R: 62, start: 0, max: 120, unit: 6, ropeColor: '#1F2A44',
+      env(){ clockFace(180, 106); },
+      label: t => `分針走了 ${t / 6} 分鐘（轉了 ${t}°）`, begin: '拖動粉紅圓點，讓分針走一走（一格 1 分鐘）。',
+      progress: t => `分針走了 ${t / 6} 分鐘⋯⋯再走到 20 分鐘！`,
+      done: '走到 4 了，一共 <b>20 分鐘</b>＝ 一圈 60 分鐘的 <b>1/3</b>（120°），掃過 <b>1/3 個圓</b>。' }); } },
+  { cat: 'sheep', keep: true, unit: '平方公分', m1name: '時針走 2 小時', text: '時鐘的時針長 6 公分。時針從 12 走到 2，一共走了 2 小時，時針掃過的面積是多少？（π 取 3.14。拖動粉紅圓點，讓時針走一走！）',
+    answer: 6*6*T/6, exprs: [['circ','d6']], pool: ['circ','sqr','d3','d6'],
+    hints: ['時針走一圈是 12 小時，走 2 小時是一圈的幾分之幾？', '2 ÷ 12 ＝ 1/6，所以掃過的是整個圓的 1/6。'],
+    sol: ['6 × 6 × 3.14 ÷ 6', '= 113.04 ÷ 6', '= 18.84 平方公分'],
+    draw(){ sweepDraw({cx: 180, cy: 106, R: 50, start: 0, max: 60, unit: 30, ropeColor: '#1F2A44',
+      env(){ clockFace(180, 106); },
+      label: t => `時針走了 ${t / 30} 小時（轉了 ${t}°）`, begin: '拖動粉紅圓點，讓時針走一走（一格 1 小時）。',
+      progress: t => `時針走了 ${t / 30} 小時⋯⋯再走到 2 小時！`,
+      done: '走到 2 了，一共 <b>2 小時</b>＝ 一圈 12 小時的 <b>1/6</b>（60°），掃過 <b>1/6 個圓</b>。' }); } },
+);
+normalizeSet(QS5, CATS5);
+regRes(QS5);
+const SETS = {
+  4: {Q: QS4, CATS: CATS4, solved: new Set(), mset: new Set(), cur: 0, goal: '複合圖形：拖圖形，排出算面積的方法！'},
+  5: {Q: QS5, CATS: CATS5, solved: new Set(), mset: new Set(), cur: 0, goal: '應用與變化：拖圖形，排出算面積的方法！'},
+};
+let curSet = 4;
+function setSet4(n){
+  SETS[curSet].cur = cur4; curSet = n; const S = SETS[n];
+  Q4 = S.Q; CATS = S.CATS; solved4 = S.solved; mset4 = S.mset; $('goal4').textContent = S.goal;
+  go4(S.cur);
 }
 function go4(i){
   cur4 = i; hint4 = 0; checked4 = false;
@@ -1092,7 +1312,7 @@ $('check4').addEventListener('click', () => {
   if (all){
     solved4.add(cur4); if (q.methods) mset4.add(cur4 + '-' + q.mi); nav4(); showSol4(); renderMethods4();
     const other = q.methods && q.methods.findIndex((m, mi) => !mset4.has(cur4 + '-' + mi));
-    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} 平方公分（下面是算式）。` +
+    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} ${q.unit || '平方公分'}（下面是算式）。` +
       (q.methods && other >= 0 ? `這題還有另一種解法，點上面的「${q.methods[other].name}」也試試！` : (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '全部題目完成，好棒！'));
   } else {
     $('say4').innerHTML = (q.steps.length > 1 && okSteps.length ? `第 ${okSteps.join('、')} 步對了！` : '') + '還差一點！綠色的格子是對的，紅色的再想想。按「給我提示」看看。';
@@ -1103,7 +1323,7 @@ $('hint4').addEventListener('click', () => {
   const q = Q4[cur4];
   if (hint4 < q.hints.length){
     hint4++;
-    if (!pieces4.length) build4();      // 沒有可拖的片才重畫（不打斷拖動）
+    if (!pieces4.length && !q.keep) build4();      // 沒有可拖的片才重畫（不打斷拖動）
     else if (q.tint) pieces4.forEach(pc => { if (!pc.placed) pc.node.setAttribute('fill', REMOVED); });
   }
   $('say4').innerHTML = '💡 ' + q.hints.slice(0, hint4).join('<br>💡 ') + (hint4 >= q.hints.length ? '<br>還是卡住？按「看解法」。' : '');
