@@ -519,7 +519,10 @@ function mkPiece(d, fill, stroke, home, target, sv = svg4){
 }
 const T = 3.14;
 const Q4 = [
-  { cat: 'sub', text: '(1) 邊長 8 公分的正方形，四個角各挖掉一個四分之一圓（半徑 4 公分）。藍色部分的面積是多少？',
+  { cat: 'sub', m1name: '解法一：正方形 − 圓（4 個四分之一圓拼成圓）', alts: [{name: '解法二：正方形 − 四分之一圓 × 4', pool: ['quarter','x4'],
+        steps: [{name: '面積', exprs: [['sqr','minus','quarter','x4']]}],
+        hints: ['不用先拼成圓，也可以直接把 4 個角各算一次再扣掉。', '每個角是一個四分之一圓，一共有 4 個。'],
+        sol: ['8 × 8 − 4 × 4 × 3.14 ÷ 4 × 4', '= 64 − 12.56 × 4', '= 64 − 50.24 = 13.76 平方公分']}], text: '(1) 邊長 8 公分的正方形，四個角各挖掉一個四分之一圓（半徑 4 公分）。藍色部分的面積是多少？',
     answer: 8*8 - 4*4*T, exprs: [['sqr','minus','circ']], pool: ['sqr','rect','circ','semi'],
     hints: ['藍色部分 = 整個正方形 − 白色被挖掉的部分。（白色的 4 片可以拖拖看！）', '4 個四分之一圓，拼起來剛好是 1 個圓，半徑是 4 公分。'],
     sol: ['8 × 8 − 4 × 4 × 3.14', '= 64 − 50.24', '= 13.76 平方公分'],
@@ -544,7 +547,10 @@ const Q4 = [
         }
       }));
     } },
-  { cat: 'sub', text: '(2) 半徑 6 公分的大圓，中間挖掉兩個半徑 3 公分的小圓（上下排好）。藍色部分的面積是多少？（把小圓拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：大圓 − 小圓 × 2', alts: [{name: '解法二：大圓 ÷ 2（兩個小圓剛好是大圓的一半）', pool: [],
+        steps: [{name: '面積', exprs: [['big','d2']]}],
+        hints: ['小圓的半徑只有大圓的一半，面積就只剩 1/4。', '兩個小圓加起來是大圓的 2/4＝1/2，所以挖掉一半，剩下也是大圓的一半。'],
+        sol: ['兩個小圓合起來 = 大圓的一半，剩下也是大圓的一半', '6 × 6 × 3.14 ÷ 2', '= 113.04 ÷ 2 = 56.52 平方公分']}], text: '(2) 半徑 6 公分的大圓，中間挖掉兩個半徑 3 公分的小圓（上下排好）。藍色部分的面積是多少？（把小圓拖出來看看！）',
     answer: 6*6*T - 3*3*T*2, tint: true, exprs: [['big','minus','small','x2']], pool: ['big','small','rect','sqr'],
     hints: ['藍色部分 = 大圓 − 兩個小圓。把兩個小圓拖到右邊，看看大圓被挖掉多少。', '大圓半徑 6，小圓半徑 3，小圓有 2 個喔！'],
     sol: ['6 × 6 × 3.14 − 3 × 3 × 3.14 × 2', '= 113.04 − 56.52', '= 56.52 平方公分'],
@@ -565,7 +571,10 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個小圓都拿出來了！大圓少了這兩塊，剩下的藍色就是答案：<b>大圓 − 兩個小圓</b>。';
       }));
     } },
-  { cat: 'sub', text: '(3) 大半圓的半徑是 9 公分，裡面挖掉一個半徑 6 公分的小半圓。藍色部分的面積是多少？（把小半圓拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：大半圓 − 小半圓', alts: [{name: '解法二：(大圓 − 小圓) ÷ 2', pool: ['small'],
+        steps: [{name: '圓環', key: 'ring', exprs: [['big','minus','small']]}, {name: '面積', exprs: [['ring','d2']]}],
+        hints: ['把半圓補成整個圓，先算出完整的「圓環」，再對半。', '圓環 = 大圓 − 小圓；藍色只有圓環的一半。'],
+        sol: ['圓環 = 9 × 9 × 3.14 − 6 × 6 × 3.14', '= 254.34 − 113.04 = 141.3', '藍色 = 141.3 ÷ 2', '= 70.65 平方公分']}], text: '(3) 大半圓的半徑是 9 公分，裡面挖掉一個半徑 6 公分的小半圓。藍色部分的面積是多少？（把小半圓拖出來看看！）',
     answer: 9*9*T/2 - 6*6*T/2, tint: true, exprs: [['bigsemi','minus','smallsemi']], pool: ['bigsemi','smallsemi','big','rect'],
     hints: ['藍色部分 = 大半圓 − 小半圓。把小半圓拖到右邊，看看被挖掉多少。', '半圓的面積是圓的一半，別忘了 ÷ 2。'],
     sol: ['9 × 9 × 3.14 ÷ 2 − 6 × 6 × 3.14 ÷ 2', '= 127.17 − 56.52', '= 70.65 平方公分'],
@@ -580,7 +589,10 @@ const Q4 = [
       drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED);
         $('say4').innerHTML = '小半圓拿出來了！大半圓少了這一塊，剩下的藍色就是答案：<b>大半圓 − 小半圓</b>。'; } });
     } },
-  { cat: 'move', text: '(4) 邊長 8 公分的正方形，左邊凹進去一個半圓，右邊凸出來一個一樣大的半圓。藍色部分的面積是多少？',
+  { cat: 'move', m1name: '解法一：搬一搬，補成正方形', alts: [{name: '解法二：正方形 − 半圓 + 半圓（一減一加剛好抵消）', pool: ['semi','plus'],
+        steps: [{name: '面積', exprs: [['sqr','minus','semi','plus','semi']]}],
+        hints: ['不搬也能算：左邊凹進去要減一個半圓，右邊凸出來要加一個半圓。', '凹的和凸的是一樣大的半圓，一減一加就抵消了。'],
+        sol: ['8 × 8 − 4 × 4 × 3.14 ÷ 2 + 4 × 4 × 3.14 ÷ 2', '= 64 − 25.12 + 25.12', '= 64 平方公分']}], text: '(4) 邊長 8 公分的正方形，左邊凹進去一個半圓，右邊凸出來一個一樣大的半圓。藍色部分的面積是多少？',
     answer: 8*8, exprs: [['sqr']], pool: ['sqr','rect','circ','semi'],
     hints: ['把右邊凸出去的半圓，拖到左邊凹進去的地方！', '補好以後，變成什麼形狀？它的面積就是答案。'],
     sol: ['凸出去的半圓，剛好補進凹進去的地方', '補好是邊長 8 的正方形', '8 × 8 = 64 平方公分'],
@@ -593,7 +605,10 @@ const Q4 = [
       pieces4.push(pc);
       drag4(pc, 14, () => { if (pc.placed){ base.setAttribute('d', `M${x0} ${y0}H${x0 + S}V${y0 + S}H${x0}Z`); pc.node.setAttribute('stroke', 'none'); $('say4').innerHTML = '補好了！變成一個邊長 8 公分的<b>正方形</b>。'; } });
     } },
-  { cat: 'add', text: '(5) 跑道形：中間是長 12 公分、寬 6 公分的長方形，左右兩端各接一個半圓（半徑 3 公分）。面積是多少？（把兩個半圓拖出來拼拼看！）',
+  { cat: 'add', m1name: '解法一：長方形 + 圓（兩個半圓拼成圓）', alts: [{name: '解法二：長方形 + 半圓 × 2', pool: ['semi','x2'],
+        steps: [{name: '面積', exprs: [['rect','plus','semi','x2']]}],
+        hints: ['不用拼成圓，左右兩端各一個半圓，直接加 2 次。', '每個半圓半徑 3 公分。'],
+        sol: ['12 × 6 + 3 × 3 × 3.14 ÷ 2 × 2', '= 72 + 14.13 × 2', '= 72 + 28.26 = 100.26 平方公分']}], text: '(5) 跑道形：中間是長 12 公分、寬 6 公分的長方形，左右兩端各接一個半圓（半徑 3 公分）。面積是多少？（把兩個半圓拖出來拼拼看！）',
     answer: 12*6 + 3*3*T, exprs: [['rect','plus','circ'],['circ','plus','rect']], pool: ['rect','circ','semi','sqr'],
     hints: ['把圖拆成「長方形」和「左右兩個半圓」，各自算再加起來。把兩個半圓拖到右邊的圓框。', '左右兩個半圓拼起來，剛好是 1 個圓，半徑 3 公分。'],
     sol: ['12 × 6 + 3 × 3 × 3.14', '= 72 + 28.26', '= 100.26 平方公分'],
@@ -612,7 +627,10 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個半圓拼成了 <b>1 個圓</b>（半徑 3 公分）！所以面積 = <b>長方形 + 這個圓</b>。';
       }));
     } },
-  { cat: 'sub', text: '(6) 長 16 公分、寬 8 公分的長方形，裡面剛好放進兩個一樣大的圓。藍色部分的面積是多少？（把兩個圓拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：長方形 − 圓 × 2', alts: [{name: '解法二：(正方形 − 圓) × 2（切成兩個正方形）', pool: ['sqr'],
+        steps: [{name: '一格', key: 'cell', exprs: [['sqr','minus','circ']]}, {name: '面積', exprs: [['cell','x2']]}],
+        hints: ['長方形剛好可以切成 2 個一樣的正方形，每格裡有一個圓。', '先算一格（正方形 − 圓），再乘 2。'],
+        sol: ['一格 = 8 × 8 − 4 × 4 × 3.14', '= 64 − 50.24 = 13.76', '藍色 = 13.76 × 2', '= 27.52 平方公分']}], text: '(6) 長 16 公分、寬 8 公分的長方形，裡面剛好放進兩個一樣大的圓。藍色部分的面積是多少？（把兩個圓拖出來看看！）',
     answer: 16*8 - 4*4*T*2, tint: true, exprs: [['rect','minus','circ','x2']], pool: ['rect','circ','sqr','semi'],
     hints: ['藍色部分 = 長方形 − 兩個圓。把兩個圓拖到右邊，看看長方形被挖掉多少。', '長 16、寬 8，所以每個圓的直徑是 8，半徑是 4。'],
     sol: ['16 × 8 − 4 × 4 × 3.14 × 2', '= 128 − 100.48', '= 27.52 平方公分'],
@@ -630,7 +648,10 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個圓都拿出來了！長方形少了這兩塊，剩下的藍色就是答案：<b>長方形 − 兩個圓</b>。';
       }));
     } },
-  { cat: 'sub', text: '(7) 邊長 12 公分的正方形，左右兩邊各挖掉一個半圓（直徑 12 公分，剛好碰在一起）。藍色部分的面積是多少？（把兩個半圓拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：正方形 − 圓（兩個半圓拼成圓）', alts: [{name: '解法二：正方形 − 半圓 × 2', pool: ['semi'],
+        steps: [{name: '面積', exprs: [['sqr','minus','semi','x2']]}],
+        hints: ['不用拼成圓，左右各一個半圓，直接扣 2 次。', '每個半圓 = 圓的一半，半徑 6 公分。'],
+        sol: ['12 × 12 − 6 × 6 × 3.14 ÷ 2 × 2', '= 144 − 56.52 × 2', '= 144 − 113.04 = 30.96 平方公分']}], text: '(7) 邊長 12 公分的正方形，左右兩邊各挖掉一個半圓（直徑 12 公分，剛好碰在一起）。藍色部分的面積是多少？（把兩個半圓拖出來看看！）',
     answer: 12*12 - 6*6*T, exprs: [['sqr','minus','circ']], pool: ['sqr','rect','circ','semi'],
     hints: ['藍色部分 = 正方形 − 被挖掉的部分。把兩個半圓拖到右邊拼拼看。', '兩個半圓拼起來是 1 個圓，直徑 12，所以半徑是 6 公分。'],
     sol: ['12 × 12 − 6 × 6 × 3.14', '= 144 − 113.04', '= 30.96 平方公分'],
@@ -648,7 +669,10 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個半圓拼成了 <b>1 個圓</b>（半徑 6 公分）！所以藍色 = <b>正方形 − 圓</b>。';
       }));
     } },
-  { cat: 'sub', text: '(8) 長 24 公分、寬 12 公分的長方形，底邊兩個角各挖掉一個四分之一圓（半徑 12 公分，剛好在底邊中間碰到）。藍色部分的面積是多少？（把兩個四分之一圓拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：長方形 − 半圓（兩個四分之一圓拼成半圓）', alts: [{name: '解法二：長方形 − 四分之一圓 × 2', pool: ['quarter'],
+        steps: [{name: '面積', exprs: [['rect','minus','quarter','x2']]}],
+        hints: ['不用拼成半圓，兩個角各一個四分之一圓，直接扣 2 次。', '每個四分之一圓半徑 12 公分。'],
+        sol: ['24 × 12 − 12 × 12 × 3.14 ÷ 4 × 2', '= 288 − 113.04 × 2', '= 288 − 226.08 = 61.92 平方公分']}], text: '(8) 長 24 公分、寬 12 公分的長方形，底邊兩個角各挖掉一個四分之一圓（半徑 12 公分，剛好在底邊中間碰到）。藍色部分的面積是多少？（把兩個四分之一圓拖出來看看！）',
     answer: 24*12 - 12*12*T/2, exprs: [['rect','minus','semi']], pool: ['rect','semi','circ','sqr'],
     hints: ['藍色部分 = 長方形 − 被挖掉的部分。把兩個四分之一圓拖到右邊拼拼看。', '兩個四分之一圓，拼起來是半個圓（半徑 12 公分）。'],
     sol: ['24 × 12 − 12 × 12 × 3.14 ÷ 2', '= 288 − 226.08', '= 61.92 平方公分'],
@@ -697,7 +721,10 @@ const Q4 = [
       }
       lab(x0 + S/2, y0 + S + 22, '正方形邊長 18　圓半徑 3');
     } },
-  { cat: 'sub', text: '(11) 圓的半徑是 6 公分，裡面放進一個最大的正方形（四個角剛好碰到圓）。藍色的 4 個弓形，面積總共是多少？（把正方形拖出來看看！）',
+  { cat: 'sub', m1name: '解法一：圓 − 正方形', alts: [{name: '解法二：(四分之一圓 − 三角形) × 4（4 個弓形）', pool: ['quarter','rtri','x4'],
+        steps: [{name: '一個弓形', key: 'seg', exprs: [['quarter','minus','rtri']]}, {name: '面積', exprs: [['seg','x4']]}],
+        hints: ['藍色是 4 個一樣的弓形，每個弓形 = 四分之一圓 − 一個三角形。', '三角形是等腰直角三角形，兩邊都是半徑 6，面積 = 6 × 6 ÷ 2。'],
+        sol: ['一個弓形 = 6 × 6 × 3.14 ÷ 4 − 6 × 6 ÷ 2', '= 28.26 − 18 = 10.26', '藍色 = 10.26 × 4', '= 41.04 平方公分']}], text: '(11) 圓的半徑是 6 公分，裡面放進一個最大的正方形（四個角剛好碰到圓）。藍色的 4 個弓形，面積總共是多少？（把正方形拖出來看看！）',
     answer: 6*6*T - 12*12/2, exprs: [['circ','minus','sqr']], pool: ['circ','sqr','semi','rect'], tint: true,
     hints: ['藍色部分 = 圓 − 正方形。把正方形拖到右邊看看。', '正方形的對角線就是圓的直徑 12，面積 = 對角線 × 對角線 ÷ 2。'],
     sol: ['6 × 6 × 3.14 − 12 × 12 ÷ 2', '= 113.04 − 72', '= 41.04 平方公分'],
@@ -713,7 +740,10 @@ const Q4 = [
       pieces4.push(pc);
       drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '正方形拿出來了！剩下 4 個弓形，面積 = <b>圓 − 正方形</b>。'; } });
     } },
-  { cat: 'add', text: '(12) 兩個一樣的正方形（邊長 8 公分），頂點碰在一起；在碰到的地方，用半徑 3 公分的圓各挖掉一個角（四分之一圓）。藍色部分的面積是多少？（把兩塊扇形拖出來，拼成半圓看看！）',
+  { cat: 'add', m1name: '解法一：正方形 × 2 − 半圓（兩個四分之一圓拼成半圓）', alts: [{name: '解法二：正方形 × 2 − 四分之一圓 × 2', pool: ['quarter'],
+        steps: [{name: '面積', exprs: [['sqr','x2','minus','quarter','x2']]}],
+        hints: ['不用拼成半圓，兩個正方形各被挖掉一個四分之一圓，一共 2 個。', '每個四分之一圓半徑 3 公分。'],
+        sol: ['8 × 8 × 2 − 3 × 3 × 3.14 ÷ 4 × 2', '= 128 − 7.065 × 2', '= 128 − 14.13 = 113.87 平方公分']}], text: '(12) 兩個一樣的正方形（邊長 8 公分），頂點碰在一起；在碰到的地方，用半徑 3 公分的圓各挖掉一個角（四分之一圓）。藍色部分的面積是多少？（把兩塊扇形拖出來，拼成半圓看看！）',
     answer: 8*8*2 - 3*3*T/2, exprs: [['sqr','x2','minus','semi']], pool: ['sqr','semi','circ','rect'], tint: true,
     hints: ['藍色部分 = 兩個正方形 − 被挖掉的部分。把兩塊扇形拖出來看看。', '被挖掉的兩個四分之一圓，合起來是半個圓（半徑 3 公分）。'],
     sol: ['8 × 8 × 2 − 3 × 3 × 3.14 ÷ 2', '= 128 − 14.13', '= 113.87 平方公分'],
@@ -739,14 +769,14 @@ const Q4 = [
     answer: 144 - (144 - 144*T/4) * 2,
     pool: ['sqr','quarter','circ','tri'],
     methods: [
-      {name: '解法一：正方形 − 兩個角落',
-       steps: [{name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]}, {name: '葉形面積', exprs: [['sqr','minus','corner','x2']]}],
-       hints: ['葉形 = 正方形 − 兩個「角落」。先算一個角落有多大。', '一個角落 = 正方形 − 四分之一圓。算出角落之後，它會變成下一步可以用的積木。'],
-       sol: ['角落 = 12 × 12 − 12 × 12 × 3.14 ÷ 4', '= 144 − 113.04 = 30.96', '葉形 = 144 − 30.96 × 2', '= 144 − 61.92 = 82.08 平方公分']},
-      {name: '解法二：兩個四分之一圓 − 正方形',
+      {name: '解法一：兩個四分之一圓 − 正方形',
        steps: [{name: '葉形面積', exprs: [['quarter','x2','minus','sqr']]}],
        hints: ['兩個四分之一圓疊在正方形裡，重疊的葉形被算了 2 次。', '兩個四分之一圓加起來，比正方形多出來的那一塊，就是葉形。'],
        sol: ['葉形 = 12 × 12 × 3.14 ÷ 4 × 2 − 12 × 12', '= 226.08 − 144', '= 82.08 平方公分']},
+      {name: '解法二：正方形 − 兩個角落',
+       steps: [{name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]}, {name: '葉形面積', exprs: [['sqr','minus','corner','x2']]}],
+       hints: ['葉形 = 正方形 − 兩個「角落」。先算一個角落有多大。', '一個角落 = 正方形 − 四分之一圓。算出角落之後，它會變成下一步可以用的積木。'],
+       sol: ['角落 = 12 × 12 − 12 × 12 × 3.14 ÷ 4', '= 144 − 113.04 = 30.96', '葉形 = 144 − 30.96 × 2', '= 144 − 61.92 = 82.08 平方公分']},
     ],
     draw(){
       const s = 80, x0 = 14, y0 = 54, f = n => Math.round(n * 100) / 100;
@@ -840,8 +870,12 @@ Q4.forEach((q, i) => { q._i = i; q.text = q.text.replace(/^\(\d+\)\s*/, ''); });
 Q4.sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat) || a._i - b._i);
 function applyMethod(q, mi){
   q.mi = mi; const m = q.methods[mi];
-  q.steps = m.steps; q.sol = m.sol; q.hints = m.hints; q.exprs = m.steps[m.steps.length - 1].exprs;
+  q.steps = m.steps; q.sol = m.sol; q.hints = m.hints; q.exprs = m.steps[m.steps.length - 1].exprs; q.mpool = m.pool || [];
 }
+Q4.forEach(q => { if (q.alts){
+  const first = {name: q.m1name, steps: q.steps || [{name: '面積', exprs: q.exprs}], hints: q.hints, sol: q.sol, pool: []};
+  q.methods = [first].concat(q.alts);
+} });
 Q4.forEach(q => { if (q.methods) applyMethod(q, 0); else { if (!q.steps) q.steps = [{name: '面積', exprs: q.exprs}]; q.exprs = q.steps[q.steps.length - 1].exprs; } });
 function build4(){
   const q = Q4[cur4];
@@ -876,6 +910,7 @@ const TOKS = {
   quarter: {t: '四分之一圓', icon: ICON(`<path d="M5 27V5A22 22 0 0 1 27 27Z" ${F}/>`)},
   sixth: {t: '六分之一圓', icon: ICON(`<path d="M3 27H29A26 26 0 0 0 16 4.5Z" ${F}/>`)},
   twelfth: {t: '十二分之一圓', icon: ICON(`<path d="M3 27H29A26 26 0 0 0 27 14Z" ${F}/>`)},
+  rtri: {t: '等腰直角三角形', icon: ICON(`<path d="M5 27V5L27 27Z" ${F}/>`)},
   tri: {t: '正三角形', icon: ICON(`<path d="M3 27H29L16 5Z" ${F}/>`)},
   mid: {t: '第 14 題的形狀', icon: ICON(`<path d="M16 3Q22 10 29 16Q22 22 16 29Q10 22 3 16Q10 10 16 3Z" ${F}/>`)},
   trap: {t: '梯形', icon: ICON(`<path d="M2 25L9 7H23L30 25Z" ${F}/>`)},
@@ -908,9 +943,10 @@ function renderSlots4(){
 function clearMarks4(){ checked4 = false; document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('ok', 'bad')); }
 function buildTray4(){
   const q = Q4[cur4], tr = $('tray4'); tr.innerHTML = '';
-  q.pool.forEach(k => tr.appendChild(tokEl(k)));
+  q.pool.concat((q.mpool || []).filter(k => !q.pool.includes(k))).forEach(k => tr.appendChild(tokEl(k)));
   resToks(q).forEach(k => { const e = tokEl(k); e.classList.add('res'); tr.appendChild(e); });
-  OPS.concat(q.pool.filter(k => TOKS[k].op)).filter((k, i, a) => a.indexOf(k) === i).forEach(k => { if (!q.pool.includes(k)) tr.appendChild(tokEl(k)); });
+  const shown = q.pool.concat(q.mpool || []);
+  OPS.forEach(k => { if (!shown.includes(k)) tr.appendChild(tokEl(k)); });
 }
 $('tray4').addEventListener('pointerdown', ev => {
   const tok = ev.target.closest('.tok'); if (!tok) return;
