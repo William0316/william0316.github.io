@@ -463,32 +463,41 @@ const Q4 = [
         }
       }));
     } },
-  { text: '(2) 半徑 6 公分的大圓，中間挖掉兩個半徑 3 公分的小圓（上下排好）。藍色部分的面積是多少？',
-    answer: 6*6*T - 3*3*T*2,
-    hints: ['藍色部分 = 大圓 − 兩個小圓。（粉紅色就是被挖掉的）', '大圓半徑 6，小圓半徑 3，小圓有 2 個喔！'],
+  { text: '(2) 半徑 6 公分的大圓，中間挖掉兩個半徑 3 公分的小圓（上下排好）。藍色部分的面積是多少？（把小圓拖出來看看！）',
+    answer: 6*6*T - 3*3*T*2, tint: true,
+    hints: ['藍色部分 = 大圓 − 兩個小圓。把兩個小圓拖到右邊，看看大圓被挖掉多少。', '大圓半徑 6，小圓半徑 3，小圓有 2 個喔！'],
     sol: ['6 × 6 × 3.14 − 3 × 3 × 3.14 × 2', '= 113.04 − 56.52', '= 56.52 平方公分'],
     draw(){
-      const cx = 180, cy = 98, R = 72;
-      circ4(cx, cy, R, {fill: BLUE, stroke: BSTROKE, 'stroke-width': 2});
-      circ4(cx, cy - R/2, R/2, {fill: removedFill(), stroke: '#6B7A99', 'stroke-width': 2});
-      circ4(cx, cy + R/2, R/2, {fill: removedFill(), stroke: '#6B7A99', 'stroke-width': 2});
-      el('line', {x1: cx, y1: cy, x2: cx + R, y2: cy, stroke: '#1F2A44', 'stroke-width': 2}, svg4);
-      lab(cx + R/2, cy - 6, '6', {'font-size': 15});
-      el('line', {x1: cx, y1: cy - R/2, x2: cx - R/2, y2: cy - R/2, stroke: '#1F2A44', 'stroke-width': 2}, svg4);
-      lab(cx - R/4, cy - R/2 - 6, '3', {'font-size': 15});
+      const cx = 105, cy = 92, R = 66, r = R / 2, sx = 268;
+      const ring = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${rr} ${rr} 0 1 0 ${x - rr} ${y}Z`;
+      el('path', {d: ring(cx, cy, R) + ring(cx, cy - r, r) + ring(cx, cy + r, r), 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+      const slots = [[sx, cy - r - 4], [sx, cy + r + 4]];
+      slots.forEach(([x, y]) => circ4(x, y, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}));
+      lab(cx, cy + R + 22, '大圓半徑 6　小圓半徑 3');
+      lab(sx, 13, '拖到這裡');
+      [[cx, cy - r], [cx, cy + r]].forEach((h, i) => {
+        const pc = mkPiece(ring(0, 0, r), WHITE, '#D6336C', {x: h[0], y: h[1]}, {x: slots[i][0], y: slots[i][1]});
+        pieces4.push(pc);
+      });
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個小圓都拿出來了！大圓少了這兩塊，剩下的藍色就是答案：<b>大圓 − 兩個小圓</b>。';
+      }));
     } },
-  { text: '(3) 大半圓的半徑是 9 公分，裡面挖掉一個半徑 6 公分的小半圓。藍色部分的面積是多少？',
-    answer: 9*9*T/2 - 6*6*T/2,
-    hints: ['藍色部分 = 大半圓 − 小半圓。（粉紅色是被挖掉的）', '半圓的面積是圓的一半，別忘了 ÷ 2。'],
+  { text: '(3) 大半圓的半徑是 9 公分，裡面挖掉一個半徑 6 公分的小半圓。藍色部分的面積是多少？（把小半圓拖出來看看！）',
+    answer: 9*9*T/2 - 6*6*T/2, tint: true,
+    hints: ['藍色部分 = 大半圓 − 小半圓。把小半圓拖到右邊，看看被挖掉多少。', '半圓的面積是圓的一半，別忘了 ÷ 2。'],
     sol: ['9 × 9 × 3.14 ÷ 2 − 6 × 6 × 3.14 ÷ 2', '= 127.17 − 56.52', '= 70.65 平方公分'],
     draw(){
-      const cx = 180, by = 150, R = 90, r = 60;
-      el('path', {d: `M${cx - R} ${by}A${R} ${R} 0 0 1 ${cx + R} ${by}Z`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
-      el('path', {d: `M${cx - r} ${by}A${r} ${r} 0 0 1 ${cx + r} ${by}Z`, fill: removedFill(), stroke: '#6B7A99', 'stroke-width': 2}, svg4);
-      el('line', {x1: cx, y1: by, x2: cx + R, y2: by, stroke: '#1F2A44', 'stroke-width': 2}, svg4);
-      lab(cx + R - 20, by + 18, '9', {'font-size': 15});
-      el('line', {x1: cx, y1: by, x2: cx - r, y2: by, stroke: '#D6336C', 'stroke-width': 3}, svg4);
-      lab(cx - r/2, by + 18, '6', {'font-size': 15, fill: '#D6336C'});
+      const cx = 100, by = 150, R = 80, r = 53, sx = 288;
+      el('path', {d: `M${cx - R} ${by}A${R} ${R} 0 0 1 ${cx + R} ${by}Z` + `M${cx - r} ${by}A${r} ${r} 0 0 1 ${cx + r} ${by}Z`, 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+      el('path', {d: `M${sx - r} ${by}A${r} ${r} 0 0 1 ${sx + r} ${by}Z`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(sx, by - r - 12, '拖到這裡');
+      lab(cx, by + 22, '大半圓半徑 9　小半圓半徑 6');
+      const pc = mkPiece(`M${-r} 0A${r} ${r} 0 0 1 ${r} 0Z`, WHITE, '#D6336C', {x: cx, y: by}, {x: sx, y: by});
+      pieces4.push(pc);
+      drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED);
+        $('say4').innerHTML = '小半圓拿出來了！大半圓少了這一塊，剩下的藍色就是答案：<b>大半圓 − 小半圓</b>。'; } });
     } },
   { text: '(4) 邊長 8 公分的正方形，左邊凹進去一個半圓，右邊凸出來一個一樣大的半圓。藍色部分的面積是多少？',
     answer: 8*8,
@@ -566,7 +575,7 @@ $('hint4').addEventListener('click', () => {
   if (hint4 < q.hints.length){
     hint4++;
     if (!pieces4.length) build4();      // 沒有可拖的片才重畫（不打斷拖動）
-    else if (cur4 === 0 || cur4 === 3){ /* 有可拖的片，不重畫 */ }
+    else if (q.tint) pieces4.forEach(pc => { if (!pc.placed) pc.node.setAttribute('fill', REMOVED); });
   }
   $('say4').innerHTML = '💡 ' + q.hints.slice(0, hint4).join('<br>💡 ') + (hint4 >= q.hints.length ? '<br>還是卡住？按「看解法」。' : '');
 });
