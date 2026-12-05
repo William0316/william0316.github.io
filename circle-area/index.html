@@ -685,7 +685,7 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩塊都拿出來了！每塊是四分之一圓，合起來是<b>半個圓</b>。藍色 = <b>兩個正方形 − 半圓</b>。';
       }));
     } },
-  { cat: 'leaf', text: '(13) 邊長 12 公分的正方形，用兩個四分之一圓（半徑 12 公分）交疊出一片葉形。葉形的面積是多少？（把兩個角落拖出來看看！）',
+  { cat: 'leaf', intro: 'k13', text: '(13) 邊長 12 公分的正方形，用兩個四分之一圓（半徑 12 公分）交疊出一片葉形。葉形的面積是多少？（不知道「角落」長怎樣？先在下面的「先認識形狀」拼一拼；也可以把兩個角落拖出來看看。）',
     answer: 144 - (144 - 144*T/4) * 2,
     steps: [
       {name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]},
@@ -709,7 +709,7 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個角落都拿出來了！葉形 = <b>正方形 − 兩個角落</b>，每個角落 = <b>正方形 − 四分之一圓</b>。';
       }));
     } },
-  { cat: 'leaf', intro: true, text: '(14) 邊長 12 公分的正方形，以四個角為圓心、12 公分為半徑畫四個四分之一圓，中間交疊出一個彎彎的形狀（藍色）。它的面積是多少？（π 取 3.14，√3 取 1.73。不知道「小弧形」「刀葉形」長怎樣？先在下面的「先認識形狀」切一切、拼一拼。）',
+  { cat: 'leaf', intro: 'k14', text: '(14) 邊長 12 公分的正方形，以四個角為圓心、12 公分為半徑畫四個四分之一圓，中間交疊出一個彎彎的形狀（藍色）。它的面積是多少？（π 取 3.14，√3 取 1.73。不知道「小弧形」「刀葉形」長怎樣？先在下面的「先認識形狀」切一切、拼一拼。）',
     answer: 144 - 4 * (144*T/12 - (144*T/6 - 144*1.73/4)),
     steps: [
       {name: '小弧形', key: 'sliver', exprs: [['sixth','minus','tri']]},
@@ -741,7 +741,7 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '4 個刀葉形都拿出來了！中間剩下的藍色 = <b>正方形 − 4 個刀葉形</b>。';
       }));
     } },
-  { cat: 'leaf', text: '(15) 兩片葉形交疊成一個四個尖角的圖形（藍色，正方形邊長 12 公分）。它的面積是多少？（π 取 3.14，√3 取 1.73。中間重疊的形狀，就是上一題的答案，面積 45.6。把兩片葉形和中間重疊的部分拖出來看看！）',
+  { cat: 'leaf', intro: 'k15', text: '(15) 兩片葉形交疊成一個四個尖角的圖形（藍色，正方形邊長 12 公分）。它的面積是多少？（π 取 3.14，√3 取 1.73。中間重疊的形狀，就是上一題的答案，面積 45.6。不知道哪裡重疊？先在下面的「先認識形狀」拼一拼；也可以把兩片葉形和中間重疊的部分拖出來看看。）',
     answer: (144*T/2 - 144) * 2 - (144 - 4 * (144*T/12 - (144*T/6 - 144*1.73/4))),
     steps: [
       {name: '一片葉形', key: 'leafr', exprs: [['quarter','x2','minus','sqr']]},
@@ -879,49 +879,80 @@ $('tray4').addEventListener('pointerdown', ev => {
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 });
 
-/* ---------- 第 14 題：先認識小弧形與刀葉形 ---------- */
+/* ---------- 「先認識形狀」小區（第 13、14、15 題） ---------- */
 const svg5 = $('svg5');
-let pieces5 = [], stage5 = 1;
-function build5(st){
-  stage5 = st; svg5.innerHTML = ''; pieces5 = [];
-  $('i1').classList.toggle('on', st === 1); $('i2').classList.toggle('on', st === 2);
-  const R = 90, hx = 45, hy = -77.94, D = '#9CB8D6', PINK = '#D6336C', ORG = '#FFC47A';
-  const dash = (d, t) => el('path', {d, transform: `translate(${t.x} ${t.y})`, fill: 'none', stroke: D, 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg5);
-  let defs, slot, sectorD, names, slotName, done;
-  if (st === 1){
-    sectorD = `M0 0L${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`;
-    defs = [
-      {d: `M0 0L${R} 0L${hx} ${hy}Z`, fill: '#BFD9F5', stroke: '#1F5FB0', home: {x: 24, y: 150}, nm: '正三角形'},
-      {d: `M${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`, fill: ORG, stroke: '#C2410C', home: {x: 140, y: 150}, nm: '小弧形'},
-    ];
-    slot = {x: 252, y: 150}; slotName = '六分之一圓（60°）';
-    done = '正三角形 ＋ 小弧形 ＝ 六分之一圓。<br>所以<b>小弧形 ＝ 六分之一圓 − 正三角形</b>：它就是橘色那片彎彎的月牙。';
-    $('say5').innerHTML = '把「正三角形」和橘色的「<b>小弧形</b>」拖到右邊的虛線框，拼成一個扇形（六分之一圓）。';
-  } else {
-    sectorD = `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}Z`;
-    defs = [
-      {d: `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: '#6FB1F2', stroke: '#1F5FB0', home: {x: 76, y: 150}, nm: '刀葉形'},
-      {d: `M${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: ORG, stroke: '#C2410C', home: {x: 176, y: 150}, nm: '小弧形'},
-    ];
-    slot = {x: 292, y: 150}; slotName = '十二分之一圓（30°）';
-    done = '刀葉形 ＋ 小弧形 ＝ 十二分之一圓。<br>所以<b>刀葉形 ＝ 十二分之一圓 − 小弧形</b>。';
-    $('say5').innerHTML = '把藍色的「<b>刀葉形</b>」和橘色的「小弧形」拖到右邊的虛線框，拼成一個更小的扇形（十二分之一圓）。';
+let pieces5 = [], curIntro = null;
+const INTRO_BTNS = {
+  k13: ['① 角落是什麼？', '② 葉形是什麼？'],
+  k14: ['① 小弧形是什麼？', '② 刀葉形是什麼？'],
+  k15: ['① 兩片葉形疊起來', '② 重疊的中間是什麼？'],
+};
+function introCfg(key, st){
+  const f = n => Math.round(n * 100) / 100, k = Math.sqrt(3) / 2;
+  const ORG = '#FFC47A', OS = '#C2410C', BL = '#6FB1F2', BS = '#1F5FB0', PALE = '#BFD9F5';
+  if (key === 'k13'){
+    const s = 70, y = 56;
+    const corner = `M0 0H${s}V${s}A${s} ${s} 0 0 0 0 0Z`, cornerBL = `M0 0V${s}H${s}A${s} ${s} 0 0 1 0 0Z`;
+    const quarter = `M0 ${s}L0 0A${s} ${s} 0 0 1 ${s} ${s}Z`, leaf = `M0 0A${s} ${s} 0 0 1 ${s} ${s}A${s} ${s} 0 0 1 0 0Z`;
+    const slotD = `M0 0H${s}V${s}H0Z`, slot = {x: 268, y};
+    if (st === 1) return {slot, slotD, slotName: '正方形', w: s,
+      prompt: '把橘色的「<b>角落</b>」和藍色的「四分之一圓」拖到右邊的虛線框，看看拼起來是什麼。',
+      done: '角落 ＋ 四分之一圓 ＝ 正方形。<br>所以<b>角落 ＝ 正方形 − 四分之一圓</b>：它就是橘色那塊彎彎的角。',
+      pieces: [{d: corner, fill: ORG, stroke: OS, home: {x: 20, y}, nm: '角落'}, {d: quarter, fill: BL, stroke: BS, home: {x: 130, y}, nm: '四分之一圓'}]};
+    return {slot, slotD, slotName: '正方形', w: s,
+      prompt: '把藍色的「<b>葉形</b>」和兩個橘色的「角落」拖到右邊的虛線框，看看拼起來是什麼。',
+      done: '葉形 ＋ 兩個角落 ＝ 正方形。<br>所以<b>葉形 ＝ 正方形 − 兩個角落</b>。',
+      pieces: [{d: leaf, fill: BL, stroke: BS, home: {x: 6, y}, nm: '葉形'}, {d: corner, fill: ORG, stroke: OS, home: {x: 92, y}, nm: '角落'}, {d: cornerBL, fill: ORG, stroke: OS, home: {x: 178, y}, nm: '角落'}]};
   }
-  dash(sectorD, slot);
-  lab(slot.x + (st === 1 ? 45 : -22), 172, slotName, null, svg5);
-  lab(slot.x + (st === 1 ? 45 : -22), 56, '拖到這裡', null, svg5);
-  defs.forEach(df => {
-    const pc = mkPiece(df.d, df.fill, df.stroke, df.home, slot, svg5);
-    pc.node.setAttribute('stroke', PINK); pieces5.push(pc);
-    lab(df.home.x + (st === 1 ? (df.nm === '正三角形' ? 45 : 67) : -22), 172, df.nm, null, svg5);
-  });
-  pieces5.forEach(pc => drag4(pc, 16, () => {
-    if (pc.placed) pc.node.setAttribute('stroke', '#1F5FB0');
-    if (pieces5.every(q => q.placed)) $('say5').innerHTML = done;
-  }, svg5));
+  if (key === 'k14'){
+    const R = 90, hx = 45, hy = -77.94, y = 150;
+    if (st === 1) return {slot: {x: 252, y}, slotD: `M0 0L${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`, slotName: '六分之一圓（60°）', w: R, lblY: 172,
+      prompt: '把「正三角形」和橘色的「<b>小弧形</b>」拖到右邊的虛線框，拼成一個扇形（六分之一圓）。',
+      done: '正三角形 ＋ 小弧形 ＝ 六分之一圓。<br>所以<b>小弧形 ＝ 六分之一圓 − 正三角形</b>：它就是橘色那片彎彎的月牙。',
+      pieces: [{d: `M0 0L${R} 0L${hx} ${hy}Z`, fill: PALE, stroke: BS, home: {x: 24, y}, nm: '正三角形', cx: 45}, {d: `M${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`, fill: ORG, stroke: OS, home: {x: 140, y}, nm: '小弧形', cx: 67}]};
+    return {slot: {x: 292, y}, slotD: `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}Z`, slotName: '十二分之一圓（30°）', w: -22, lblY: 172,
+      prompt: '把藍色的「<b>刀葉形</b>」和橘色的「小弧形」拖到右邊的虛線框，拼成一個更小的扇形（十二分之一圓）。',
+      done: '刀葉形 ＋ 小弧形 ＝ 十二分之一圓。<br>所以<b>刀葉形 ＝ 十二分之一圓 − 小弧形</b>。',
+      pieces: [{d: `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: BL, stroke: BS, home: {x: 76, y}, nm: '刀葉形', cx: -22}, {d: `M${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: ORG, stroke: OS, home: {x: 176, y}, nm: '小弧形', cx: -22}]};
+  }
+  // k15
+  const s = 76, y = 60, c = s / 2, Tp = [c, s * (1 - k)], Rp = [s * k, c], Bp = [c, s * k], Lp = [s * (1 - k), c];
+  const P = a => `${f(a[0])} ${f(a[1])}`;
+  const leaf1 = `M0 0A${s} ${s} 0 0 1 ${s} ${s}A${s} ${s} 0 0 1 0 0Z`, leaf2 = `M${s} 0A${s} ${s} 0 0 1 0 ${s}A${s} ${s} 0 0 1 ${s} 0Z`;
+  const mid = `M${P(Tp)}A${s} ${s} 0 0 1 ${P(Rp)}A${s} ${s} 0 0 1 ${P(Bp)}A${s} ${s} 0 0 1 ${P(Lp)}A${s} ${s} 0 0 1 ${P(Tp)}Z`;
+  const A1 = 'rgba(255,107,138,.5)', A2 = 'rgba(255,159,67,.5)', slot = {x: 262, y}, slotD = `M0 0H${s}V${s}H0Z`;
+  if (st === 1) return {slot, slotD, slotName: '疊起來', w: s,
+    prompt: '把兩片半透明的「<b>葉形</b>」拖到右邊的虛線框，疊在一起，看看中間的顏色。',
+    done: '兩片葉形疊起來，中間<b>疊在一起</b>的地方顏色比較深：它被算了 <b>2 次</b>。',
+    pieces: [{d: leaf1, fill: A1, stroke: '#D6336C', home: {x: 24, y}, nm: '葉形'}, {d: leaf2, fill: A2, stroke: '#D6336C', home: {x: 140, y}, nm: '葉形'}]};
+  return {slot, slotD, slotName: '重疊的中間', w: s,
+    statics: [{d: leaf1, fill: A1}, {d: leaf2, fill: A2}],
+    prompt: '兩片葉形已經疊在右邊了。把深色的「<b>中間形</b>」拖過去，蓋住重疊的地方。',
+    done: '深色的就是<b>重疊的中間</b>，形狀和第 14 題的答案一樣（面積 45.6）。<br>所以<b>四尖星 ＝ 葉形 × 2 − 中間</b>。',
+    pieces: [{d: mid, fill: '#1B2A6B', stroke: '#0B1440', home: {x: 100, y}, nm: '中間形'}]};
 }
-$('i1').addEventListener('click', () => build5(1));
-$('i2').addEventListener('click', () => build5(2));
+function build5(key, st){
+  curIntro = key; svg5.innerHTML = ''; pieces5 = [];
+  const bt = INTRO_BTNS[key]; $('i1').textContent = bt[0]; $('i2').textContent = bt[1];
+  $('i1').classList.toggle('on', st === 1); $('i2').classList.toggle('on', st === 2);
+  const cfg = introCfg(key, st), D = '#9CB8D6';
+  el('path', {d: cfg.slotD, transform: `translate(${cfg.slot.x} ${cfg.slot.y})`, fill: 'none', stroke: D, 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg5);
+  (cfg.statics || []).forEach(t => el('path', {d: t.d, transform: `translate(${cfg.slot.x} ${cfg.slot.y})`, fill: t.fill, stroke: '#D6336C', 'stroke-width': 1.5}, svg5));
+  const lblY = cfg.lblY || cfg.slot.y + 92, topY = cfg.slot.y - (cfg.w > 0 && key !== 'k14' ? cfg.w : 94) - 8;
+  const lx = cfg.slot.x + (cfg.w > 0 ? cfg.w / 2 : cfg.w);
+  lab(lx, lblY, cfg.slotName, null, svg5); lab(lx, Math.max(topY, 16), '拖到這裡', null, svg5);
+  cfg.pieces.forEach(df => {
+    const pc = mkPiece(df.d, df.fill, '#D6336C', df.home, cfg.slot, svg5); pieces5.push(pc);
+    lab(df.home.x + (df.cx !== undefined ? df.cx : cfg.w / 2), lblY, df.nm, null, svg5);
+  });
+  pieces5.forEach((pc, i) => drag4(pc, 16, () => {
+    if (pc.placed) pc.node.setAttribute('stroke', cfg.pieces[i].stroke);
+    if (pieces5.every(q => q.placed)) $('say5').innerHTML = cfg.done;
+  }, svg5));
+  $('say5').innerHTML = cfg.prompt;
+}
+$('i1').addEventListener('click', () => build5(curIntro, 1));
+$('i2').addEventListener('click', () => build5(curIntro, 2));
 function go4(i){
   cur4 = i; hint4 = 0; checked4 = false;
   fill4 = Q4[i].steps.map(st => Array(st.exprs[0].length).fill(null));
@@ -929,7 +960,7 @@ function go4(i){
     ? '這題要一步一步算：前一步算出來的結果，會變成綠色的積木，給下一步用。'
     : '先看圖、想一想：藍色的面積要怎麼算？把圖形拖進格子，排出算法。卡住了就按「給我提示」。';
   $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4();
-  $('intro4').classList.toggle('hide', !Q4[i].intro); if (Q4[i].intro) build5(1);
+  $('intro4').classList.toggle('hide', !Q4[i].intro); if (Q4[i].intro) build5(Q4[i].intro, 1);
 }
 function showSol4(){
   const q = Q4[cur4];
