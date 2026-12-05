@@ -512,29 +512,42 @@ const Q4 = [
       pieces4.push(pc);
       drag4(pc, 14, () => { if (pc.placed){ base.setAttribute('d', `M${x0} ${y0}H${x0 + S}V${y0 + S}H${x0}Z`); pc.node.setAttribute('stroke', 'none'); $('say4').innerHTML = '補好了！變成一個邊長 8 公分的<b>正方形</b>。'; } });
     } },
-  { text: '(5) 跑道形：中間是長 12 公分、寬 6 公分的長方形，左右兩端各接一個半圓（半徑 3 公分）。面積是多少？',
+  { text: '(5) 跑道形：中間是長 12 公分、寬 6 公分的長方形，左右兩端各接一個半圓（半徑 3 公分）。面積是多少？（把兩個半圓拖出來拼拼看！）',
     answer: 12*6 + 3*3*T,
-    hints: ['把圖拆成「長方形」和「左右兩個半圓」，各自算再加起來。', '左右兩個半圓拼起來，剛好是 1 個圓，半徑 3 公分。'],
+    hints: ['把圖拆成「長方形」和「左右兩個半圓」，各自算再加起來。把兩個半圓拖到右邊的圓框。', '左右兩個半圓拼起來，剛好是 1 個圓，半徑 3 公分。'],
     sol: ['12 × 6 + 3 × 3 × 3.14', '= 72 + 28.26', '= 100.26 平方公分'],
     draw(){
-      const u = 12, x0 = 108, y0 = 62, w = 12 * u, h = 6 * u, r = h / 2;
-      const rf = hint4 >= 1 ? '#6FB1F2' : BLUE, cf = hint4 >= 1 ? '#FFC47A' : BLUE;
-      el('rect', {x: x0, y: y0, width: w, height: h, fill: rf, stroke: BSTROKE, 'stroke-width': 2}, svg4);
-      el('path', {d: `M${x0} ${y0}A${r} ${r} 0 0 0 ${x0} ${y0 + h}Z`, fill: cf, stroke: BSTROKE, 'stroke-width': 2}, svg4);
-      el('path', {d: `M${x0 + w} ${y0}A${r} ${r} 0 0 1 ${x0 + w} ${y0 + h}Z`, fill: cf, stroke: BSTROKE, 'stroke-width': 2}, svg4);
-      lab(x0 + w/2, y0 + h/2 + 5, '長 12', {'font-size': 15});
-      lab(x0 + w/2, y0 + h + 22, '寬 6　半圓半徑 3');
+      const u = 9, x0 = 50, w = 12 * u, h = 6 * u, r = h / 2, cy = 95, y0 = cy - r, sx = 280;
+      const OR = '#FFC47A';
+      el('rect', {x: x0, y: y0, width: w, height: h, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+      lab(x0 + w/2, cy + 5, '長 12', {'font-size': 15});
+      lab(x0 + w/2, y0 + h + 24, '寬 6　半圓半徑 3');
+      circ4(sx, cy, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'});
+      lab(sx, cy - r - 10, '拖到這裡，拼成一個圓');
+      const L = mkPiece(`M0 ${-r}A${r} ${r} 0 0 0 0 ${r}Z`, OR, '#C2410C', {x: x0, y: cy}, {x: sx, y: cy});
+      const Rp = mkPiece(`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z`, OR, '#C2410C', {x: x0 + w, y: cy}, {x: sx, y: cy});
+      pieces4.push(L, Rp);
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個半圓拼成了 <b>1 個圓</b>（半徑 3 公分）！所以面積 = <b>長方形 + 這個圓</b>。';
+      }));
     } },
-  { text: '(6) 長 16 公分、寬 8 公分的長方形，裡面剛好放進兩個一樣大的圓。藍色部分的面積是多少？',
-    answer: 16*8 - 4*4*T*2,
-    hints: ['藍色部分 = 長方形 − 兩個圓。（粉紅色是被挖掉的）', '長 16、寬 8，所以每個圓的直徑是 8，半徑是 4。'],
+  { text: '(6) 長 16 公分、寬 8 公分的長方形，裡面剛好放進兩個一樣大的圓。藍色部分的面積是多少？（把兩個圓拖出來看看！）',
+    answer: 16*8 - 4*4*T*2, tint: true,
+    hints: ['藍色部分 = 長方形 − 兩個圓。把兩個圓拖到右邊，看看長方形被挖掉多少。', '長 16、寬 8，所以每個圓的直徑是 8，半徑是 4。'],
     sol: ['16 × 8 − 4 × 4 × 3.14 × 2', '= 128 − 100.48', '= 27.52 平方公分'],
     draw(){
-      const u = 11, x0 = 92, y0 = 46, w = 16 * u, h = 8 * u, r = h / 2;
-      el('rect', {x: x0, y: y0, width: w, height: h, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
-      circ4(x0 + r, y0 + r, r, {fill: removedFill(), stroke: '#6B7A99', 'stroke-width': 2});
-      circ4(x0 + 3*r, y0 + r, r, {fill: removedFill(), stroke: '#6B7A99', 'stroke-width': 2});
-      lab(x0 + w/2, y0 + h + 22, '長 16 公分　寬 8 公分');
+      const u = 9, x0 = 14, w = 16 * u, h = 8 * u, r = h / 2, cy = 100, y0 = cy - r;
+      const ring = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${rr} ${rr} 0 1 0 ${x - rr} ${y}Z`;
+      el('path', {d: `M${x0} ${y0}H${x0 + w}V${y0 + h}H${x0}Z` + ring(x0 + r, cy, r) + ring(x0 + 3*r, cy, r), 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+      lab(x0 + w/2, y0 + h + 24, '長 16　寬 8　圓半徑 4');
+      const slots = [[212, cy], [284, cy]];
+      slots.forEach(([x, y]) => circ4(x, y, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}));
+      lab(248, y0 - 10, '拖到這裡');
+      [[x0 + r, cy], [x0 + 3*r, cy]].forEach((hm, i) => pieces4.push(mkPiece(ring(0, 0, r), WHITE, '#D6336C', {x: hm[0], y: hm[1]}, {x: slots[i][0], y: slots[i][1]})));
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個圓都拿出來了！長方形少了這兩塊，剩下的藍色就是答案：<b>長方形 − 兩個圓</b>。';
+      }));
     } },
 ];
 function build4(){
