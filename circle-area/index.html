@@ -883,7 +883,7 @@ function normalizeSet(list, cats){
 normalizeSet(QS4, CATS4);
 function build4(){
   const q = Q4[cur4];
-  svg4.innerHTML = ''; pieces4 = [];
+  svg4.innerHTML = ''; pieces4 = []; delete svg4.dataset.sweep;
   q.draw();
   $('qtext').innerHTML = `<span class="catbadge">${CATS.find(c => c.id === q.cat).title}</span>第 ${cur4 + 1} 題　` + q.text;
 }
@@ -916,6 +916,8 @@ const TOKS = {
   twelfth: {t: '十二分之一圓', icon: ICON(`<path d="M3 27H29A26 26 0 0 0 27 14Z" ${F}/>`)},
   rtri: {t: '等腰直角三角形', icon: ICON(`<path d="M5 27V5L27 27Z" ${F}/>`)},
   tri: {t: '正三角形', icon: ICON(`<path d="M3 27H29L16 5Z" ${F}/>`)},
+  sqrS: {t: '小正方形', icon: ICON(`<rect x="10" y="10" width="12" height="12" ${F}/>`)},
+  semiH: {t: '斜邊半圓（面積 50.24）', icon: ICON(`<path d="M3 5A16 16 0 0 1 27 29Z" ${F}/>`)},
   rectL: {t: '大長方形', icon: ICON(`<rect x="2" y="7" width="28" height="18" ${F}/>`)},
   rectS: {t: '小長方形', icon: ICON(`<rect x="4" y="11" width="24" height="10" ${F}/>`)},
   strip: {t: '長條', icon: ICON(`<rect x="2" y="14" width="28" height="4" ${F}/>`)},
@@ -993,8 +995,22 @@ const INTRO_BTNS = {
   k14: ['① 小弧形是什麼？', '② 刀葉形是什麼？'],
   k15: ['① 兩片葉形疊起來', '② 重疊的中間是什麼？'],
   ring: ['① 圓環剪開拉直', '② 圓孔拖出來'],
+  moon: ['① 弓形是什麼？', '② 月牙是什麼？'],
 };
 function introCfg(key, st){
+  if (key === 'moon'){
+    const L = 70, rH = Math.round(L / Math.SQRT2 * 100) / 100, y = 64;
+    const seg = `M0 0A${L} ${L} 0 0 1 ${L} ${L}Z`, tri = `M0 0L0 ${L}L${L} ${L}Z`, quarter = `M0 ${L}L0 0A${L} ${L} 0 0 1 ${L} ${L}Z`;
+    const semi = `M0 0A${rH} ${rH} 0 0 1 ${L} ${L}Z`, lune = `M0 0A${rH} ${rH} 0 0 1 ${L} ${L}A${L} ${L} 0 0 0 0 0Z`;
+    if (st === 1) return {slot: {x: 232, y}, slotD: quarter, slotName: '四分之一圓', w: L,
+      prompt: '把橘色的「<b>弓形</b>」和「三角形」拖到右邊的虛線框，看看拼起來是什麼。',
+      done: '弓形 ＋ 三角形 ＝ 四分之一圓。<br>所以<b>弓形 ＝ 四分之一圓 − 三角形</b>。',
+      pieces: [{d: seg, fill: '#FFC47A', stroke: '#C2410C', home: {x: 14, y}, nm: '弓形'}, {d: tri, fill: '#BFD9F5', stroke: '#1F5FB0', home: {x: 116, y}, nm: '三角形'}]};
+    return {slot: {x: 232, y}, slotD: semi, slotName: '斜邊上的半圓', w: L,
+      prompt: '把藍色的「<b>月牙</b>」和橘色的「弓形」拖到右邊的虛線框，看看拼起來是什麼。',
+      done: '月牙 ＋ 弓形 ＝ 斜邊上的半圓。<br>所以<b>月牙 ＝ 斜邊半圓 − 弓形</b>。',
+      pieces: [{d: lune, fill: '#6FB1F2', stroke: '#1F5FB0', home: {x: 14, y}, nm: '月牙'}, {d: seg, fill: '#FFC47A', stroke: '#C2410C', home: {x: 116, y}, nm: '弓形'}]};
+  }
   if (key === 'ring'){
     if (st === 1) return {kind: 'unroll'};
     const R = 10, r = 6, ro = 56, ri = ro * r / R, y = 92, cp = (x, yy, rr) => `M${x - rr} ${yy}A${rr} ${rr} 0 1 0 ${x + rr} ${yy}A${rr} ${rr} 0 1 0 ${x - rr} ${yy}Z`;
@@ -1131,6 +1147,7 @@ const cpath = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${
 const CATS5 = [
   {id: 'ring', title: '① 圓環與操場跑道', desc: '外圈減內圈；圓環剪開拉直，也能變成長方形'},
   {id: 'sheep', title: '② 羊吃草與時鐘', desc: '繩子或指針轉過幾度，就掃過圓的幾分之幾'},
+  {id: 'flower', title: '③ 四葉花與月牙', desc: '疊起來扣掉重疊；用弓形、花瓣當積木'},
 ];
 function ringDrawer(R, r, labelText){
   return function(){
@@ -1273,6 +1290,61 @@ QS5.push(
       label: t => `時針走了 ${t / 30} 小時（轉了 ${t}°）`, begin: '拖動粉紅圓點，讓時針走一走（一格 1 小時）。',
       progress: t => `時針走了 ${t / 30} 小時⋯⋯再走到 2 小時！`,
       done: '走到 2 了，一共 <b>2 小時</b>＝ 一圈 12 小時的 <b>1/6</b>（60°），掃過 <b>1/6 個圓</b>。' }); } },
+);
+
+QS5.push(
+  { cat: 'flower', unit: '平方公分', m1name: '解法一：半圓 × 4 − 正方形', text: '邊長 8 公分的正方形，以每一邊為直徑，向正方形裡面各畫一個半圓，疊出 4 片花瓣（藍色）。花瓣的面積是多少？（π 取 3.14。把 4 個半圓拖出來看看！）',
+    answer: 4*4*T/2*4 - 64, exprs: [['semi','x4','minus','sqr']], pool: ['semi','circ','sqr','x4'], tint: true,
+    hints: ['4 個半圓剛好蓋住整個正方形，重疊的花瓣被算了 2 次。', '4 個半圓的面積加起來，比正方形多出來的，就是花瓣。（每個半圓半徑 4 公分）'],
+    sol: ['4 × 4 × 3.14 ÷ 2 × 4 − 8 × 8', '= 100.48 − 64', '= 36.48 平方公分'],
+    alts: [
+      {name: '解法二：圓 × 2 − 正方形', pool: ['circ','x2'], steps: [{name: '花瓣面積', exprs: [['circ','x2','minus','sqr']]}],
+       hints: ['4 個半圓可以兩兩拼成 2 個圓（拖拖看）。', '兩個圓（半徑 4）加起來，比正方形多出來的，就是花瓣。'],
+       sol: ['4 × 4 × 3.14 × 2 − 8 × 8', '= 100.48 − 64', '= 36.48 平方公分']},
+      {name: '解法三：一片花瓣 × 4', pool: ['quarter','sqrS','x4'],
+       steps: [{name: '一片花瓣', key: 'petal', exprs: [['quarter','x2','minus','sqrS']]}, {name: '花瓣面積', exprs: [['petal','x4']]}],
+       hints: ['一片花瓣，就是邊長 4 的小正方形裡的「葉形」（葉形 ＝ 兩個四分之一圓 − 小正方形）。', '花瓣有 4 片，一片算好再乘 4。'],
+       sol: ['一片花瓣 ＝ 4 × 4 × 3.14 ÷ 4 × 2 − 4 × 4', '= 25.12 − 16 = 9.12', '花瓣 ＝ 9.12 × 4', '= 36.48 平方公分']},
+    ],
+    draw(){
+      const s = 88, r = 44, x0 = 14, y0 = 46, f = n => Math.round(n * 100) / 100;
+      el('rect', {x: x0, y: y0, width: s, height: s, fill: '#F3F6FA', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      for (let k = 0; k < 4; k++) el('path', {d: `M${s} 0A${r} ${r} 0 0 1 ${r} ${r}A${r} ${r} 0 0 1 ${s} 0Z`, transform: `translate(${x0} ${y0}) rotate(${k * 90} ${r} ${r})`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      lab(x0 + r, y0 + s + 22, '邊長 8　半圓半徑 4');
+      const c1 = {x: 186, y: 96}, c2 = {x: 284, y: 96};
+      [c1, c2].forEach(c => circ4(c.x, c.y, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}));
+      lab(235, 38, '拖到這裡，兩兩拼成圓');
+      const alpha = 'rgba(255,179,198,.3)';
+      const defs = [
+        [`M${-r} 0A${r} ${r} 0 0 0 ${r} 0Z`, {x: x0 + r, y: y0}, c1], [`M${-r} 0A${r} ${r} 0 0 1 ${r} 0Z`, {x: x0 + r, y: y0 + s}, c1],
+        [`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z`, {x: x0, y: y0 + r}, c2], [`M0 ${-r}A${r} ${r} 0 0 0 0 ${r}Z`, {x: x0 + s, y: y0 + r}, c2],
+      ];
+      defs.forEach(([d, home, tg]) => pieces4.push(mkPiece(d, alpha, '#D6336C', home, tg)));
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '4 個半圓拼成了 <b>2 個圓</b>！半圓蓋住整個正方形，重疊的花瓣被算了 2 次，所以：<b>花瓣 ＝ 半圓 × 4（＝ 圓 × 2）− 正方形</b>。';
+      }));
+    } },
+  { cat: 'flower', intro: 'moon', unit: '平方公分', m1name: '解法一：斜邊半圓 − 弓形', text: '直角三角形的兩條直角邊都是 8 公分。以直角的頂點為圓心、8 公分為半徑畫四分之一圓；再以斜邊為直徑，在同一側畫一個半圓。兩條弧線中間的月牙形（藍色）面積是多少？（π 取 3.14。已知斜邊上的半圓面積是 50.24；不知道「弓形」「月牙」長怎樣？先在下面的「先認識形狀」切一切、拼一拼。）',
+    answer: 32,
+    steps: [{name: '弓形', key: 'segm', exprs: [['quarter','minus','rtri']]}, {name: '月牙面積', exprs: [['semiH','minus','segm']]}],
+    pool: ['semiH','quarter','rtri','circ'],
+    hints: ['月牙 ＝ 斜邊上的半圓 − 中間的弓形。先算弓形。', '弓形 ＝ 四分之一圓（半徑 8）− 等腰直角三角形（兩邊都是 8）。'],
+    sol: ['弓形 ＝ 8 × 8 × 3.14 ÷ 4 − 8 × 8 ÷ 2', '= 50.24 − 32 = 18.24', '月牙 ＝ 50.24 − 18.24', '= 32 平方公分（剛好等於三角形的面積！）'],
+    alts: [{name: '解法二：發現月牙 ＝ 三角形', pool: ['rtri','semiH','quarter'], steps: [{name: '月牙面積', exprs: [['rtri']]}],
+      hints: ['斜邊上的半圓（50.24）和四分之一圓（8 × 8 × 3.14 ÷ 4 ＝ 50.24）一樣大。', '兩個一樣大的圖形，都先扣掉中間的弓形，剩下的也一樣大：月牙 ＝ 三角形。'],
+      sol: ['半圓 ＝ 四分之一圓 ＝ 50.24（一樣大）', '都扣掉同一個弓形，剩下的也一樣大：月牙 ＝ 三角形', '8 × 8 ÷ 2', '= 32 平方公分']}],
+    draw(){
+      const L = 88, rH = Math.round(L / Math.SQRT2 * 100) / 100, x0 = 40, y0 = 48;
+      const T = d => ({d, transform: `translate(${x0} ${y0})`});
+      el('path', Object.assign(T(`M0 0A${rH} ${rH} 0 0 1 ${L} ${L}A${L} ${L} 0 0 0 0 0Z`), {fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}), svg4);
+      el('path', Object.assign(T(`M0 0L0 ${L}L${L} ${L}Z`), {fill: '#FFFFFF', stroke: '#1F2A44', 'stroke-width': 2, 'stroke-linejoin': 'round'}), svg4);
+      el('path', Object.assign(T(`M0 0A${L} ${L} 0 0 1 ${L} ${L}`), {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}), svg4);
+      lab(x0 - 22, y0 + L / 2 + 5, '8', {'font-size': 15}); lab(x0 + L / 2, y0 + L + 22, '8', {'font-size': 15});
+      lab(x0 + 12, y0 + L - 8, '直角', {'font-size': 11, 'text-anchor': 'start'});
+      lab(268, 80, '斜邊上的半圓', {'font-size': 14}); lab(268, 100, '面積 50.24', {'font-size': 14, fill: '#1F5FB0'});
+      lab(268, 136, '藍色月牙 ＝ ？', {'font-size': 15, fill: '#D6336C'});
+    } },
 );
 normalizeSet(QS5, CATS5);
 regRes(QS5);
