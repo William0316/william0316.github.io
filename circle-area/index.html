@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>圓面積互動小教室</title>
+<style>
+:root{
+  --bg:#EAF6FF; --card:#FFFFFF; --ink:#1F2A44; --muted:#5B6785;
+  --blue:#3B8EEA; --orange:#FF9F43; --green:#2EB872; --pink:#FF6B8A; --gold:#FFC82C;
+  --line:#CFE3F5;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.5rem;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--muted);margin:0 0 14px;font-size:1rem}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tab{font:inherit;font-size:1.05rem;font-weight:700;padding:12px 4px;border-radius:14px;
+  border:2px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;min-height:52px}
+.tab[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border-radius:20px;padding:14px;border:2px solid var(--line)}
+.goal{font-size:1.1rem;font-weight:700;margin:0 0 8px}
+svg{display:block;width:100%;height:auto;background:#F7FBFF;border-radius:14px;touch-action:none;
+  user-select:none;-webkit-user-select:none}
+.row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.row label{font-weight:700;min-width:5.2em;font-size:1.05rem}
+.row .val{min-width:4.2em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{font:inherit;font-size:1.1rem;font-weight:700;padding:12px 18px;border-radius:14px;border:0;
+  background:var(--green);color:#fff;cursor:pointer;min-height:52px}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.chip{font:inherit;font-weight:700;padding:8px 14px;border-radius:999px;border:2px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;min-height:44px}
+.say{margin-top:14px;background:#FFF8E1;border-radius:14px;padding:12px 14px;font-size:1.08rem}
+.say b{color:#C2410C}
+.formula{margin-top:10px;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.formula div{margin:4px 0}
+.big{font-size:1.25rem;font-weight:800;color:var(--blue)}
+.hide{display:none}
+@media (min-width:600px){h1{font-size:1.9rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>圓面積互動小教室</h1>
+  <p class="sub">自己切一切、拼一拼，就知道面積怎麼來的</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab1" aria-selected="true">① 切圓拼長方形</button>
+    <button class="tab" role="tab" id="tab2" aria-selected="false">② 切扇形</button>
+    <button class="tab" role="tab" id="tab3" aria-selected="false">③ 葉形</button>
+  </div>
+
+  <!-- 第一關 -->
+  <section class="card" id="lv1">
+    <p class="goal">把圓切成很多片，拼成長方形！</p>
+    <svg id="svg1" viewBox="0 0 360 240" role="img" aria-label="圓切成扇形再拼成長方形"></svg>
+    <div class="row"><label for="r1">半徑</label><input id="r1" type="range" min="1" max="10" step="1" value="8"><span class="val" id="r1v">8 公分</span></div>
+    <div class="row"><label for="n1">切成幾片</label><input id="n1" type="range" min="0" max="3" step="1" value="1"><span class="val" id="n1v">8 片</span></div>
+    <div class="btns">
+      <button class="btn" id="join">拼起來</button>
+      <button class="btn alt" id="back">還原成圓</button>
+    </div>
+    <div class="say" id="say1">先拉「切成幾片」，再按「拼起來」。</div>
+    <div class="formula" id="f1"></div>
+  </section>
+
+  <!-- 第二關 -->
+  <section class="card hide" id="lv2">
+    <p class="goal">拖動圓邊的圓點，切出一塊扇形！</p>
+    <svg id="svg2" viewBox="0 0 360 240" role="img" aria-label="可以拖動角度的扇形"></svg>
+    <div class="row"><label for="r2">半徑</label><input id="r2" type="range" min="1" max="10" step="1" value="5"><span class="val" id="r2v">5 公分</span></div>
+    <div class="row"><label for="a2">角度</label><input id="a2" type="range" min="0" max="360" step="5" value="90"><span class="val" id="a2v">90°</span></div>
+    <div class="btns" id="chips2"></div>
+    <div class="say" id="say2"></div>
+    <div class="formula" id="f2"></div>
+  </section>
+
+  <!-- 第三關 -->
+  <section class="card hide" id="lv3">
+    <p class="goal">把兩個四分之一圓切開、重新排，找出葉形的面積！</p>
+    <svg id="svg3" viewBox="0 0 360 240" role="img" aria-label="把四分之一圓切成三角形和弓形再重新排列"></svg>
+    <div class="row"><label for="r3">邊長</label><input id="r3" type="range" min="1" max="10" step="1" value="5"><span class="val" id="r3v">5 公分</span></div>
+    <div class="btns">
+      <button class="btn" id="cut3">沿虛線切開</button>
+      <button class="btn alt" id="auto3">幫我拼</button>
+      <button class="btn alt" id="reset3">重來</button>
+    </div>
+    <div class="say" id="say3"></div>
+    <div class="formula" id="f3"></div>
+  </section>
+</div>
+
+<script>
+const PI = 3.14;
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+function fmt(x){ return String(Math.round(x*100)/100); }
+function gcd(a,b){ return b ? gcd(b, a % b) : a; }
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+/* ---------- 分頁 ---------- */
+const tabs = [$('tab1'), $('tab2'), $('tab3')];
+const levels = [$('lv1'), $('lv2'), $('lv3')];
+tabs.forEach((t, i) => t.addEventListener('click', () => {
+  tabs.forEach((x, j) => x.setAttribute('aria-selected', String(i === j)));
+  levels.forEach((l, j) => l.classList.toggle('hide', i !== j));
+}));
+
+/* ---------- 第一關：切圓拼長方形 ---------- */
+const NS_LIST = [4, 8, 16, 32];
+const svg1 = $('svg1');
+let joined = false;      // 目標：拼起來或還原
+let prog = 0;            // 0 = 圓，1 = 長方形
+let anim = null;
+
+function sectorPath(R, a){
+  // 尖端在原點、弧朝上（-y）的扇形，半角 a（弧度）
+  const x = R * Math.sin(a), y = -R * Math.cos(a);
+  return `M0 0 L${-x} ${y} A${R} ${R} 0 0 1 ${x} ${y} Z`;
+}
+function render1(){
+  const r = +$('r1').value, n = NS_LIST[+$('n1').value];
+  const R = r * 10, a = Math.PI / n;
+  svg1.innerHTML = '';
+  const cx = 180, cy = 118;
+  const pitch = R * Math.sin(a);
+  const rowW = (n + 1) * pitch;
+  const x0 = 180 - rowW / 2 + pitch;          // 第 0 片尖端 x
+  const yb = 118 + R / 2;                      // 偶數片尖端（底）
+  for (let i = 0; i < n; i++){
+    const odd = i % 2 === 1;
+    // 圓的位置
+    let a0 = (2*i + 1) * a * 180 / Math.PI; if (a0 > 180) a0 -= 360;
+    const sx = cx, sy = cy;
+    // 長方形位置
+    const ex = x0 + i * pitch;
+    const ey = odd ? yb - R * Math.cos(a) : yb;
+    const ea = odd ? (a0 >= 0 ? 180 : -180) : 0;
+    const x = sx + (ex - sx) * prog, y = sy + (ey - sy) * prog, ang = a0 + (ea - a0) * prog;
+    const p = el('path', {
+      d: sectorPath(R, a),
+      transform: `translate(${x} ${y}) rotate(${ang})`,
+      fill: odd ? '#FF9F43' : '#3B8EEA', stroke: '#fff', 'stroke-width': n >= 32 ? 0.6 : 1.5,
+      'stroke-linejoin': 'round'
+    }, svg1);
+  }
+  if (prog >= 0.999){
+    // 長度、寬度標示
+    const left = x0 - pitch, right = x0 + (n - 1) * pitch + pitch;
+    const top = yb - R, bottom = yb;
+    const len = Math.PI * R, w = R;
+    el('line', {x1: left, y1: bottom + 14, x2: right, y2: bottom + 14, stroke: '#2EB872', 'stroke-width': 3}, svg1);
+    const t1 = el('text', {x: 180, y: bottom + 32, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#1B7F4F'}, svg1);
+    t1.textContent = '長 ≈ 圓周的一半';
+    el('line', {x1: left - 12, y1: top, x2: left - 12, y2: bottom, stroke: '#FF6B8A', 'stroke-width': 3}, svg1);
+    const t2 = el('text', {x: left - 18, y: (top + bottom)/2 + 5, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 700, fill: '#D6336C'}, svg1);
+    t2.textContent = '寬 = 半徑';
+  }
+  update1();
+}
+function update1(){
+  const r = +$('r1').value, n = NS_LIST[+$('n1').value];
+  $('r1v').textContent = r + ' 公分';
+  $('n1v').textContent = n + ' 片';
+  const f = $('f1');
+  if (prog >= 0.999){
+    const circ = 2 * PI * r;
+    $('say1').innerHTML = `拼好了！<b>片數越多，越像長方形。</b>圓切成 ${n} 片，拼成的長方形，面積跟原來的圓一樣大。`;
+    f.innerHTML =
+      `<div>圓周 = 2 × 3.14 × ${r} = ${fmt(circ)}</div>` +
+      `<div>長 ≈ 圓周的一半 = ${fmt(circ/2)}（就是 ${r} × 3.14）</div>` +
+      `<div>寬 = 半徑 = ${r}</div>` +
+      `<div class="big">圓面積 = 半徑 × 半徑 × 3.14 = ${r} × ${r} × 3.14 = ${fmt(PI*r*r)} 平方公分</div>`;
+  } else if (prog <= 0.001){
+    $('say1').innerHTML = `圓被切成 ${n} 片了。按「拼起來」看看會變成什麼形狀！`;
+    f.innerHTML = '';
+  } else {
+    $('say1').textContent = '拼的時候，一片尖尖朝上、一片尖尖朝下，交錯排好⋯⋯';
+    f.innerHTML = '';
+  }
+  $('join').disabled = joined && prog >= 0.999;
+  $('back').disabled = !joined && prog <= 0.001;
+}
+function go1(target){
+  joined = target;
+  if (anim) cancelAnimationFrame(anim);
+  const from = prog, to = target ? 1 : 0, dur = 1400, t0 = performance.now();
+  if (from === to){ render1(); return; }
+  (function step(now){
+    const k = Math.min(1, (now - t0) / dur);
+    const e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+    prog = from + (to - from) * e;
+    render1();
+    if (k < 1) anim = requestAnimationFrame(step);
+  })(t0);
+}
+$('join').addEventListener('click', () => go1(true));
+$('back').addEventListener('click', () => go1(false));
+['r1', 'n1'].forEach(id => $(id).addEventListener('input', render1));
+render1();
+
+/* ---------- 第二關：切扇形 ---------- */
+const svg2 = $('svg2');
+const CX2 = 180, CY2 = 120;
+// 圖形只建一次，之後只更新屬性（拖動中途不能換掉圓點，否則觸控會中斷）
+const base2 = el('circle', {cx: CX2, cy: CY2, fill: '#E3EEF9', stroke: '#9CB8D6', 'stroke-width': 2}, svg2);
+const full2 = el('circle', {cx: CX2, cy: CY2, fill: '#3B8EEA', 'fill-opacity': .85}, svg2);
+const sec2 = el('path', {fill: '#3B8EEA', 'fill-opacity': .85, stroke: '#1F5FB0', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg2);
+const rad2 = el('line', {x1: CX2, y1: CY2, x2: CX2, stroke: '#1F5FB0', 'stroke-width': 2, 'stroke-dasharray': '4 4'}, svg2);
+el('circle', {cx: CX2, cy: CY2, r: 3, fill: '#1F2A44'}, svg2);
+const handle = el('circle', {id: 'handle2', r: 15, fill: '#FF6B8A', stroke: '#fff', 'stroke-width': 4,
+  style: 'cursor:grab;touch-action:none'}, svg2);
+handle.addEventListener('pointerdown', ev => {
+  handle.setPointerCapture(ev.pointerId);
+  const move = e => {
+    const pt = svg2.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg2.getScreenCTM().inverse());
+    let d = Math.atan2(p.x - CX2, -(p.y - CY2)) * 180 / Math.PI; if (d < 0) d += 360;
+    d = Math.round(d / 5) * 5; if (d >= 360) d = 0;
+    const prev = +$('a2').value;
+    if (prev > 270 && d < 90) d = 360;        // 從右邊轉過一圈到 360
+    else if (prev < 90 && d > 270) d = 0;      // 往回拉到 0
+    $('a2').value = d; render2();
+  };
+  const up = () => { handle.removeEventListener('pointermove', move); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); };
+  handle.addEventListener('pointermove', move); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+});
+function render2(){
+  const r = +$('r2').value, ang = +$('a2').value;
+  const R = r * 10 + 20;      // 讓小半徑也看得清楚
+  const rad = ang * Math.PI / 180;
+  const hx = CX2 + R * Math.sin(rad), hy = CY2 - R * Math.cos(rad);
+  base2.setAttribute('r', R);
+  full2.setAttribute('r', R);
+  full2.style.display = ang >= 360 ? '' : 'none';
+  sec2.style.display = (ang > 0 && ang < 360) ? '' : 'none';
+  sec2.setAttribute('d', `M${CX2} ${CY2} L${CX2} ${CY2 - R} A${R} ${R} 0 ${ang > 180 ? 1 : 0} 1 ${hx} ${hy} Z`);
+  rad2.setAttribute('y2', CY2 - R);
+  handle.setAttribute('cx', hx); handle.setAttribute('cy', hy);
+  // 說明
+  $('r2v').textContent = r + ' 公分';
+  $('a2v').textContent = ang + '°';
+  const g = gcd(ang, 360) || 360;
+  const num = ang / g, den = 360 / g;
+  const circle = PI * r * r, sec = circle * ang / 360;
+  $('say2').innerHTML = ang === 0 ? '把圓點拖開，就會切出一塊扇形。'
+    : ang === 360 ? '轉了一整圈，扇形就變成整個圓！'
+    : `這塊扇形佔整個圓的 <b>${ang === 180 ? '二分之一' : num + '/' + den}</b>（${ang}° ÷ 360°）。`;
+  $('f2').innerHTML =
+    `<div>整個圓面積 = ${r} × ${r} × 3.14 = ${fmt(circle)}</div>` +
+    `<div class="big">扇形面積 = ${fmt(circle)} × ${ang}/360 = ${fmt(sec)} 平方公分</div>`;
+}
+['r2', 'a2'].forEach(id => $(id).addEventListener('input', render2));
+[30, 60, 90, 120, 180, 270, 360].forEach(a => {
+  const b = document.createElement('button'); b.className = 'chip'; b.textContent = a + '°';
+  b.addEventListener('click', () => { $('a2').value = a; render2(); });
+  $('chips2').appendChild(b);
+});
+render2();
+
+/* ---------- 第三關：葉形（切開、拖動、重排） ---------- */
+const svg3 = $('svg3');
+let pieces3 = [], stage3 = 0, snapOf3 = 0, cutLines3 = [];
+
+function build3(){
+  const r = +$('r3').value, s = 40 + r * 4;
+  svg3.innerHTML = '';
+  stage3 = 0; pieces3 = []; cutLines3 = [];
+  const ax = 40, bx = 360 - 40 - s, ty = 14, by = ty + s + 50;
+  const sq = {x: ax, y: by}, lf = {x: bx, y: by};
+  svg3.setAttribute('viewBox', `0 0 360 ${by + s + 30}`);
+  // 目標框
+  el('rect', {x: sq.x, y: sq.y, width: s, height: s, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '6 5'}, svg3);
+  el('path', {d: `M0 0A${s} ${s} 0 0 1 ${s} ${s}A${s} ${s} 0 0 1 0 0Z`, transform: `translate(${lf.x} ${lf.y})`,
+    fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '6 5'}, svg3);
+  [['正方形', sq.x + s/2], ['葉形', lf.x + s/2]].forEach(([txt, x]) => {
+    const t = el('text', {x, y: by + s + 18, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#1F2A44'}, svg3);
+    t.textContent = txt;
+  });
+  [['四分之一圓', ax + s/2], ['四分之一圓', bx + s/2]].forEach(([txt, x]) => {
+    const t = el('text', {x, y: ty + s + 28, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#5B6785'}, svg3);
+    t.textContent = txt;
+  });
+  const defs = [
+    {id: 'T1', d: `M0 ${s}L0 0L${s} ${s}Z`, fill: '#BFD9F5', stroke: '#3B8EEA', home: {x: ax, y: ty}, cut: [-9, 9], target: sq},
+    {id: 'G1', d: `M0 0A${s} ${s} 0 0 1 ${s} ${s}Z`, fill: '#3B8EEA', stroke: '#1F5FB0', home: {x: ax, y: ty}, cut: [9, -9], target: lf},
+    {id: 'T2', d: `M${s} 0L0 0L${s} ${s}Z`, fill: '#FFD9A8', stroke: '#FF9F43', home: {x: bx, y: ty}, cut: [9, -9], target: sq},
+    {id: 'G2', d: `M${s} ${s}A${s} ${s} 0 0 1 0 0Z`, fill: '#FF9F43', stroke: '#C2410C', home: {x: bx, y: ty}, cut: [-9, 9], target: lf},
+  ];
+  defs.forEach(d => {
+    const node = el('path', {d: d.d, fill: d.fill, stroke: d.stroke, 'stroke-width': 2, 'stroke-linejoin': 'round',
+      style: 'touch-action:none'}, svg3);
+    const pc = {...d, node, x: d.home.x, y: d.home.y, placed: false};
+    node.setAttribute('transform', `translate(${pc.x} ${pc.y})`);
+    node.addEventListener('pointerdown', ev => startDrag3(ev, pc));
+    pieces3.push(pc);
+  });
+  // 虛線切痕（切之前顯示）
+  [ax, bx].forEach(x => cutLines3.push(el('line', {x1: x, y1: ty, x2: x + s, y2: ty + s, stroke: '#D6336C',
+    'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'pointer-events': 'none'}, svg3)));
+  snapOf3 = 14;
+  update3();
+}
+function put3(pc, x, y){ pc.x = x; pc.y = y; pc.node.setAttribute('transform', `translate(${x} ${y})`); }
+function cut3(){
+  if (stage3) return;
+  stage3 = 1;
+  cutLines3.forEach(l => l.style.display = 'none');
+  pieces3.forEach(pc => { put3(pc, pc.home.x + pc.cut[0], pc.home.y + pc.cut[1]); pc.node.style.cursor = 'grab'; });
+  update3();
+}
+function startDrag3(ev, pc){
+  if (!stage3 || pc.placed) return;
+  const node = pc.node;
+  node.setPointerCapture(ev.pointerId);
+  const toSvg = e => { const pt = svg3.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    return pt.matrixTransform(svg3.getScreenCTM().inverse()); };
+  const p0 = toSvg(ev), x0 = pc.x, y0 = pc.y;
+  const move = e => { const p = toSvg(e); put3(pc, x0 + p.x - p0.x, y0 + p.y - p0.y); };
+  const up = () => {
+    node.removeEventListener('pointermove', move); node.removeEventListener('pointerup', up); node.removeEventListener('pointercancel', up);
+    if (Math.abs(pc.x - pc.target.x) <= snapOf3 && Math.abs(pc.y - pc.target.y) <= snapOf3){
+      put3(pc, pc.target.x, pc.target.y); pc.placed = true; node.style.cursor = 'default';
+    }
+    update3();
+  };
+  node.addEventListener('pointermove', move); node.addEventListener('pointerup', up); node.addEventListener('pointercancel', up);
+}
+function auto3(){
+  cut3();
+  const todo = pieces3.filter(pc => !pc.placed);
+  const from = todo.map(pc => [pc.x, pc.y]), t0 = performance.now(), dur = 900;
+  (function step(now){
+    const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2) / 2;
+    todo.forEach((pc, i) => put3(pc, from[i][0] + (pc.target.x - from[i][0]) * e, from[i][1] + (pc.target.y - from[i][1]) * e));
+    if (k < 1) requestAnimationFrame(step);
+    else { todo.forEach(pc => { pc.placed = true; pc.node.style.cursor = 'default'; }); update3(); }
+  })(t0);
+}
+function update3(){
+  const r = +$('r3').value;
+  $('r3v').textContent = r + ' 公分';
+  $('cut3').disabled = stage3 === 1;
+  const q = PI * r * r / 4, sq = r * r, lf = 2 * q - sq;
+  const triDone = pieces3.filter(p => p.id[0] === 'T' && p.placed).length === 2;
+  const leafDone = pieces3.filter(p => p.id[0] === 'G' && p.placed).length === 2;
+  const say = $('say3'), f = $('f3');
+  f.innerHTML = `<div>一個四分之一圓 = ${r} × ${r} × 3.14 ÷ 4</div>`;
+  if (!stage3){
+    say.innerHTML = '這是兩個<b>四分之一圓</b>，邊長都是 ' + r + ' 公分。每一個都有一條虛線，按「沿虛線切開」，把它切成「三角形」和「弓形」。';
+  } else if (!triDone && !leafDone){
+    say.innerHTML = '切開了！把兩個<b>淡色三角形</b>拖到左邊的框，拼成<b>正方形</b>；把兩個<b>深色弓形</b>拖到右邊的框，拼成<b>葉形</b>。';
+  } else if (triDone && !leafDone){
+    say.innerHTML = '兩個三角形拼成了<b>正方形</b>！再把兩個深色弓形拖到右邊的框。';
+    f.innerHTML += `<div>正方形面積 = ${r} × ${r} = ${fmt(sq)}</div>`;
+  } else if (!triDone && leafDone){
+    say.innerHTML = '兩個弓形拼成了<b>葉形</b>！再把兩個淡色三角形拖到左邊的框。';
+  } else {
+    say.innerHTML = '完成了！兩個四分之一圓，切開再重排，剛好變成<b>正方形 ＋ 葉形</b>。所以：<b>葉形 = 兩個四分之一圓 − 正方形</b>。';
+    f.innerHTML = `<div>兩個四分之一圓 = ${r} × ${r} × 3.14 ÷ 2 = ${fmt(2*q)}</div>` +
+      `<div>正方形 = ${r} × ${r} = ${fmt(sq)}</div>` +
+      `<div class="big">葉形面積 = ${fmt(2*q)} − ${fmt(sq)} = ${fmt(lf)} 平方公分</div>`;
+  }
+}
+$('cut3').addEventListener('click', cut3);
+$('auto3').addEventListener('click', auto3);
+$('reset3').addEventListener('click', build3);
+$('r3').addEventListener('input', build3);
+build3();
+</script>
+</body>
+</html>
