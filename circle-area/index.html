@@ -56,6 +56,9 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 .catrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .stephead{font-weight:800;margin:10px 0 4px;color:#1B6FD1}
 .tok.res{border-color:#2EB872;background:#F0FBF5}
+.intro{margin:10px 0;padding:10px;border:2px solid #FFD9A8;border-radius:16px;background:#FFFBF3}
+.introhead{font-weight:800;margin-bottom:6px}
+.chip.on{background:#FF9F43;border-color:#FF9F43;color:#fff}
 .catbadge{display:inline-block;background:#E3F2FF;color:#1B6FD1;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:800;margin-right:6px}
 .mine{font-weight:800;margin:12px 0 4px}
 .slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -128,6 +131,12 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
     <p class="goal">複合圖形：拖圖形，排出算面積的方法！</p>
     <div class="qnav" id="qnav"></div>
     <div class="qtext" id="qtext"></div>
+    <div class="intro hide" id="intro4">
+      <div class="introhead">🔍 先認識形狀：切開、拼拼看</div>
+      <div class="btns" style="margin-top:0"><button class="chip" id="i1">① 小弧形是什麼？</button><button class="chip" id="i2">② 刀葉形是什麼？</button></div>
+      <svg id="svg5" viewBox="0 0 360 190" role="img" aria-label="認識小弧形與刀葉形"></svg>
+      <div class="say" id="say5"></div>
+    </div>
     <svg id="svg4" viewBox="0 0 360 190" role="img" aria-label="複合圖形題目"></svg>
     <div class="mine">我的解法（把圖形拖進格子，也可以點一下）：</div>
     <div class="slots" id="slots4"></div>
@@ -433,16 +442,16 @@ build3();
 const svg4 = $('svg4');
 let cur4 = 0, hint4 = 0, pieces4 = [];
 const solved4 = new Set();
-function lab(x, y, t, o){ const e = el('text', Object.assign({x, y, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#1F2A44'}, o || {}), svg4); e.textContent = t; return e; }
+function lab(x, y, t, o, sv = svg4){ const e = el('text', Object.assign({x, y, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#1F2A44'}, o || {}), sv); e.textContent = t; return e; }
 function circ4(cx, cy, r, attrs){ return el('circle', Object.assign({cx, cy, r}, attrs), svg4); }
 const BLUE = '#6FB1F2', BSTROKE = '#1F5FB0', REMOVED = '#FFB3C6', WHITE = '#fff';
 function removedFill(){ return hint4 >= 1 ? REMOVED : WHITE; }
-function drag4(pc, snap, afterDrop){
+function drag4(pc, snap, afterDrop, sv = svg4){
   pc.node.style.touchAction = 'none'; pc.node.style.cursor = 'grab';
   pc.node.addEventListener('pointerdown', ev => {
     if (pc.placed) return;
     pc.node.setPointerCapture(ev.pointerId);
-    const toSvg = e => { const pt = svg4.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg4.getScreenCTM().inverse()); };
+    const toSvg = e => { const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(sv.getScreenCTM().inverse()); };
     const p0 = toSvg(ev), x0 = pc.x, y0 = pc.y;
     const move = e => { const p = toSvg(e); pc.x = x0 + p.x - p0.x; pc.y = y0 + p.y - p0.y; pc.node.setAttribute('transform', `translate(${pc.x} ${pc.y})`); };
     const up = () => {
@@ -456,8 +465,8 @@ function drag4(pc, snap, afterDrop){
     pc.node.addEventListener('pointermove', move); pc.node.addEventListener('pointerup', up); pc.node.addEventListener('pointercancel', up);
   });
 }
-function mkPiece(d, fill, stroke, home, target){
-  const node = el('path', {d, fill, stroke, 'stroke-width': 2, 'stroke-linejoin': 'round', transform: `translate(${home.x} ${home.y})`}, svg4);
+function mkPiece(d, fill, stroke, home, target, sv = svg4){
+  const node = el('path', {d, fill, stroke, 'stroke-width': 2, 'stroke-linejoin': 'round', transform: `translate(${home.x} ${home.y})`}, sv);
   return {node, x: home.x, y: home.y, home, target, placed: false};
 }
 const T = 3.14;
@@ -700,7 +709,7 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個角落都拿出來了！葉形 = <b>正方形 − 兩個角落</b>，每個角落 = <b>正方形 − 四分之一圓</b>。';
       }));
     } },
-  { cat: 'leaf', text: '(14) 邊長 12 公分的正方形，以四個角為圓心、12 公分為半徑畫四個四分之一圓，中間交疊出一個彎彎的形狀（藍色）。它的面積是多少？（π 取 3.14，√3 取 1.73。把 4 個刀葉形拖出來看看！）',
+  { cat: 'leaf', intro: true, text: '(14) 邊長 12 公分的正方形，以四個角為圓心、12 公分為半徑畫四個四分之一圓，中間交疊出一個彎彎的形狀（藍色）。它的面積是多少？（π 取 3.14，√3 取 1.73。不知道「小弧形」「刀葉形」長怎樣？先在下面的「先認識形狀」切一切、拼一拼。）',
     answer: 144 - 4 * (144*T/12 - (144*T/6 - 144*1.73/4)),
     steps: [
       {name: '小弧形', key: 'sliver', exprs: [['sixth','minus','tri']]},
@@ -869,6 +878,50 @@ $('tray4').addEventListener('pointerdown', ev => {
   };
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 });
+
+/* ---------- 第 14 題：先認識小弧形與刀葉形 ---------- */
+const svg5 = $('svg5');
+let pieces5 = [], stage5 = 1;
+function build5(st){
+  stage5 = st; svg5.innerHTML = ''; pieces5 = [];
+  $('i1').classList.toggle('on', st === 1); $('i2').classList.toggle('on', st === 2);
+  const R = 90, hx = 45, hy = -77.94, D = '#9CB8D6', PINK = '#D6336C', ORG = '#FFC47A';
+  const dash = (d, t) => el('path', {d, transform: `translate(${t.x} ${t.y})`, fill: 'none', stroke: D, 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg5);
+  let defs, slot, sectorD, names, slotName, done;
+  if (st === 1){
+    sectorD = `M0 0L${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`;
+    defs = [
+      {d: `M0 0L${R} 0L${hx} ${hy}Z`, fill: '#BFD9F5', stroke: '#1F5FB0', home: {x: 24, y: 150}, nm: '正三角形'},
+      {d: `M${R} 0A${R} ${R} 0 0 0 ${hx} ${hy}Z`, fill: ORG, stroke: '#C2410C', home: {x: 140, y: 150}, nm: '小弧形'},
+    ];
+    slot = {x: 252, y: 150}; slotName = '六分之一圓（60°）';
+    done = '正三角形 ＋ 小弧形 ＝ 六分之一圓。<br>所以<b>小弧形 ＝ 六分之一圓 − 正三角形</b>：它就是橘色那片彎彎的月牙。';
+    $('say5').innerHTML = '把「正三角形」和橘色的「<b>小弧形</b>」拖到右邊的虛線框，拼成一個扇形（六分之一圓）。';
+  } else {
+    sectorD = `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}Z`;
+    defs = [
+      {d: `M0 0L0 ${-R}A${R} ${R} 0 0 0 ${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: '#6FB1F2', stroke: '#1F5FB0', home: {x: 76, y: 150}, nm: '刀葉形'},
+      {d: `M${-hx} ${hy}A${R} ${R} 0 0 1 0 0Z`, fill: ORG, stroke: '#C2410C', home: {x: 176, y: 150}, nm: '小弧形'},
+    ];
+    slot = {x: 292, y: 150}; slotName = '十二分之一圓（30°）';
+    done = '刀葉形 ＋ 小弧形 ＝ 十二分之一圓。<br>所以<b>刀葉形 ＝ 十二分之一圓 − 小弧形</b>。';
+    $('say5').innerHTML = '把藍色的「<b>刀葉形</b>」和橘色的「小弧形」拖到右邊的虛線框，拼成一個更小的扇形（十二分之一圓）。';
+  }
+  dash(sectorD, slot);
+  lab(slot.x + (st === 1 ? 45 : -22), 172, slotName, null, svg5);
+  lab(slot.x + (st === 1 ? 45 : -22), 56, '拖到這裡', null, svg5);
+  defs.forEach(df => {
+    const pc = mkPiece(df.d, df.fill, df.stroke, df.home, slot, svg5);
+    pc.node.setAttribute('stroke', PINK); pieces5.push(pc);
+    lab(df.home.x + (st === 1 ? (df.nm === '正三角形' ? 45 : 67) : -22), 172, df.nm, null, svg5);
+  });
+  pieces5.forEach(pc => drag4(pc, 16, () => {
+    if (pc.placed) pc.node.setAttribute('stroke', '#1F5FB0');
+    if (pieces5.every(q => q.placed)) $('say5').innerHTML = done;
+  }, svg5));
+}
+$('i1').addEventListener('click', () => build5(1));
+$('i2').addEventListener('click', () => build5(2));
 function go4(i){
   cur4 = i; hint4 = 0; checked4 = false;
   fill4 = Q4[i].steps.map(st => Array(st.exprs[0].length).fill(null));
@@ -876,6 +929,7 @@ function go4(i){
     ? '這題要一步一步算：前一步算出來的結果，會變成綠色的積木，給下一步用。'
     : '先看圖、想一想：藍色的面積要怎麼算？把圖形拖進格子，排出算法。卡住了就按「給我提示」。';
   $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4();
+  $('intro4').classList.toggle('hide', !Q4[i].intro); if (Q4[i].intro) build5(1);
 }
 function showSol4(){
   const q = Q4[cur4];
