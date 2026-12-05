@@ -866,10 +866,10 @@ const QS4 = [
     } },
 ];
 const CATS4 = [
-  {id: 'sub', title: '① 大減小', desc: '外面一大塊，減掉裡面挖掉的小塊'},
-  {id: 'move', title: '② 搬一搬', desc: '把凸出去的一塊，搬去補凹進去的地方'},
-  {id: 'add', title: '③ 拆開加起來', desc: '拆成幾個簡單的圖形，個別算再加或乘'},
-  {id: 'leaf', title: '④ 扇葉形（多步驟）', desc: '一步一步算出「角落、小弧形、刀葉形」，再拿來用'},
+  {id: 'sub', short: '大減小', title: '① 大減小', desc: '外面一大塊，減掉裡面挖掉的小塊'},
+  {id: 'move', short: '搬一搬', title: '② 搬一搬', desc: '把凸出去的一塊，搬去補凹進去的地方'},
+  {id: 'add', short: '拆開加起來', title: '③ 拆開加起來', desc: '拆成幾個簡單的圖形，個別算再加或乘'},
+  {id: 'leaf', short: '扇葉形', title: '④ 扇葉形（多步驟）', desc: '一步一步算出「角落、小弧形、刀葉形」，再拿來用'},
 ];
 let Q4 = QS4, CATS = CATS4;
 function applyMethod(q, mi){
@@ -994,16 +994,22 @@ $('tray4').addEventListener('pointerdown', ev => {
   dragged4 = false;
   let ghost = null;
   const slotAt = (x, y) => { const el2 = document.elementFromPoint(x, y); return el2 && el2.closest ? el2.closest('#slots4 .slot') : null; };
+  let lx = sx, ly = sy, raf = 0;
+  const hilite = () => { document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('over')); const sl = slotAt(lx, ly); if (sl) sl.classList.add('over'); };
+  const autoScroll = () => {   // 拖到畫面上下邊緣時，頁面自動捲動（積木盤和格子離很遠時用得到）
+    if (!ghost) return;
+    const edge = 70, vh = window.innerHeight;
+    if (ly < edge) window.scrollBy(0, -Math.ceil((edge - ly) / 5)); else if (ly > vh - edge) window.scrollBy(0, Math.ceil((ly - (vh - edge)) / 5));
+    hilite(); raf = requestAnimationFrame(autoScroll);
+  };
   const move = e => {
-    if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 6){ ghost = tokEl(k); ghost.classList.add('ghost'); document.body.appendChild(ghost); dragged4 = true; }
-    if (ghost){
-      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
-      document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('over'));
-      const sl = slotAt(e.clientX, e.clientY); if (sl) sl.classList.add('over');
-    }
+    lx = e.clientX; ly = e.clientY;
+    if (!ghost && Math.hypot(lx - sx, ly - sy) > 6){ ghost = tokEl(k); ghost.classList.add('ghost'); document.body.appendChild(ghost); dragged4 = true; raf = requestAnimationFrame(autoScroll); }
+    if (ghost){ ghost.style.left = lx + 'px'; ghost.style.top = ly + 'px'; hilite(); }
   };
   const up = e => {
     document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    cancelAnimationFrame(raf);
     document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('over'));
     let si = -1, i = -1;
     if (ghost){ const sl = slotAt(e.clientX, e.clientY); if (sl){ si = +sl.dataset.s; i = +sl.dataset.i; } ghost.remove(); }
@@ -1530,7 +1536,7 @@ QS5.push(
 normalizeSet(QS5, CATS5);
 regRes(QS5);
 const SETS = {
-  4: {Q: QS4, CATS: CATS4, solved: new Set(), mset: new Set(), cur: 0, goal: '複合圖形：拖圖形，排出算面積的方法！'},
+  4: {Q: QS4, CATS: CATS4, catTabs: true, solved: new Set(), mset: new Set(), cur: 0, goal: '複合圖形：拖圖形，排出算面積的方法！'},
   5: {Q: QS5, CATS: CATS5, catTabs: true, solved: new Set(), mset: new Set(), cur: 0, goal: '應用與變化：拖圖形，排出算面積的方法！'},
 };
 let curSet = 4;
