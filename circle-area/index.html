@@ -732,8 +732,8 @@ const QS4 = [
         hints: ['藍色是 4 個一樣的弓形，每個弓形 = 四分之一圓 − 一個三角形。', '三角形是等腰直角三角形，兩邊都是半徑 6，面積 = 6 × 6 ÷ 2。'],
         sol: ['一個弓形 = 6 × 6 × 3.14 ÷ 4 − 6 × 6 ÷ 2', '= 28.26 − 18 = 10.26', '藍色 = 10.26 × 4', '= 41.04 平方公分']}], text: '(11) 圓的半徑是 6 公分，裡面放進一個最大的正方形（四個角剛好碰到圓）。藍色的 4 個弓形，面積總共是多少？（把正方形拖出來看看！）',
     answer: 6*6*T - 12*12/2, exprs: [['circ','minus','sqr']], pool: ['circ','sqr','semi','rect'], tint: true,
-    hints: ['藍色部分 = 圓 − 正方形。把正方形拖到右邊看看。', '正方形的對角線就是圓的直徑 12，面積 = 對角線 × 對角線 ÷ 2。'],
-    sol: ['6 × 6 × 3.14 − 12 × 12 ÷ 2', '= 113.04 − 72', '= 41.04 平方公分'],
+    hints: ['藍色部分 = 圓 − 正方形。把正方形拖到右邊看看。', '正方形的面積怎麼算？沿著兩條對角線切開，會變成 4 個一樣的等腰直角三角形，每個三角形的兩條直角邊，都是圓的半徑 6。', '一個三角形 = 6 × 6 ÷ 2 = 18，4 個就是 18 × 4 = 72。（也可以用：對角線 × 對角線 ÷ 2 = 12 × 12 ÷ 2 = 72）'],
+    sol: ['正方形面積：沿對角線切成 4 個等腰直角三角形', '一個三角形 = 6 × 6 ÷ 2 = 18，4 個 = 18 × 4 = 72', '（也可以：對角線 × 對角線 ÷ 2 = 12 × 12 ÷ 2 = 72）', '圓面積 = 6 × 6 × 3.14 = 113.04', '藍色 = 113.04 − 72', '= 41.04 平方公分'],
     draw(){
       const cx = 100, cy = 92, R = 62, sx = 272;
       const ring = `M${cx - R} ${cy}A${R} ${R} 0 1 0 ${cx + R} ${cy}A${R} ${R} 0 1 0 ${cx - R} ${cy}Z`;
@@ -744,7 +744,16 @@ const QS4 = [
       lab(sx, cy - R - 8, '拖到這裡');
       const pc = mkPiece(dia(0, 0), WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: cy});
       pieces4.push(pc);
-      drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '正方形拿出來了！剩下 4 個弓形，面積 = <b>圓 − 正方形</b>。'; } });
+      drag4(pc, 16, () => {
+        if (!pc.placed) return;
+        pc.node.setAttribute('fill', REMOVED);
+        // 顯示正方形面積怎麼求：沿對角線切成 4 個等腰直角三角形
+        el('line', {x1: sx - R, y1: cy, x2: sx + R, y2: cy, stroke: '#D6336C', 'stroke-width': 2, 'stroke-dasharray': '5 4', 'pointer-events': 'none'}, svg4);
+        el('line', {x1: sx, y1: cy - R, x2: sx, y2: cy + R, stroke: '#D6336C', 'stroke-width': 2, 'stroke-dasharray': '5 4', 'pointer-events': 'none'}, svg4);
+        [[1, -1], [1, 1], [-1, 1], [-1, -1]].forEach(([dx, dy]) => lab(sx + dx * R * 0.36, cy + dy * R * 0.36 + 5, '18', {'font-size': 14, fill: '#8A1538'}, svg4));
+        lab(sx, cy + R + 22, '正方形 ＝ 4 × 18 ＝ 72', {'font-size': 13, fill: '#8A1538'}, svg4);
+        $('say4').innerHTML = '正方形拿出來了！剩下 4 個弓形，面積 = <b>圓 − 正方形</b>。<br>正方形的面積怎麼求？沿著對角線切成 <b>4 個一樣的等腰直角三角形</b>，每個的兩條直角邊都是半徑 6：6 × 6 ÷ 2 ＝ 18，4 個就是 18 × 4 ＝ <b>72</b>。';
+      });
     } },
   { cat: 'add', m1name: '解法一：正方形 × 2 − 半圓（兩個四分之一圓拼成半圓）', alts: [{name: '解法二：正方形 × 2 − 四分之一圓 × 2', pool: ['quarter'],
         steps: [{name: '面積', exprs: [['sqr','x2','minus','quarter','x2']]}],
