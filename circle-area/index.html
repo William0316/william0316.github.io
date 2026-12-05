@@ -459,6 +459,11 @@ function drag4(pc, snap, afterDrop, sv = svg4){
       if (Math.abs(pc.x - pc.target.x) <= snap && Math.abs(pc.y - pc.target.y) <= snap){
         pc.x = pc.target.x; pc.y = pc.target.y; pc.placed = true; pc.node.style.cursor = 'default';
         pc.node.setAttribute('transform', `translate(${pc.x} ${pc.y})`);
+        if (pc.targetRot){
+          const t0 = performance.now(), r1 = pc.targetRot;
+          (function st(now){ const k = Math.min(1, (now - t0) / 500); pc.rot = r1 * (k * (2 - k));
+            pc.node.setAttribute('transform', `translate(${pc.x} ${pc.y}) rotate(${pc.rot})`); if (k < 1) requestAnimationFrame(st); })(t0);
+        }
       }
       afterDrop();
     };
@@ -665,7 +670,7 @@ const Q4 = [
       pieces4.push(pc);
       drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '正方形拿出來了！剩下 4 個弓形，面積 = <b>圓 − 正方形</b>。'; } });
     } },
-  { cat: 'add', text: '(12) 兩個一樣的正方形（邊長 8 公分），頂點碰在一起；在碰到的地方，用半徑 3 公分的圓各挖掉一個角（四分之一圓）。藍色部分的面積是多少？（把兩塊扇形拖出來看看！）',
+  { cat: 'add', text: '(12) 兩個一樣的正方形（邊長 8 公分），頂點碰在一起；在碰到的地方，用半徑 3 公分的圓各挖掉一個角（四分之一圓）。藍色部分的面積是多少？（把兩塊扇形拖出來，拼成半圓看看！）',
     answer: 8*8*2 - 3*3*T/2, exprs: [['sqr','x2','minus','semi']], pool: ['sqr','semi','circ','rect'], tint: true,
     hints: ['藍色部分 = 兩個正方形 − 被挖掉的部分。把兩塊扇形拖出來看看。', '被挖掉的兩個四分之一圓，合起來是半個圓（半徑 3 公分）。'],
     sol: ['8 × 8 × 2 − 3 × 3 × 3.14 ÷ 2', '= 128 − 14.13', '= 113.87 平方公分'],
@@ -676,13 +681,15 @@ const Q4 = [
       el('path', {d: `M${rx} ${cy - h}L${rx + h} ${cy}L${rx} ${cy + h}L${f(cx + d)} ${f(cy + d)}A${r} ${r} 0 0 0 ${f(cx + d)} ${f(cy - d)}Z`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
       lab(cx, cy + h + 26, '正方形邊長 8　圓半徑 3');
       const L = `M0 0L${f(-d)} ${f(-d)}A${r} ${r} 0 0 0 ${f(-d)} ${f(d)}Z`, Rr = `M0 0L${f(d)} ${f(d)}A${r} ${r} 0 0 0 ${f(d)} ${f(-d)}Z`;
-      const t1 = {x: 292, y: 66}, t2 = {x: 262, y: 128};
-      [[L, t1], [Rr, t2]].forEach(([pth, t]) => el('path', {d: pth, transform: `translate(${t.x} ${t.y})`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4));
-      lab(278, 24, '拖到這裡');
-      pieces4.push(mkPiece(L, WHITE, '#D6336C', {x: cx, y: cy}, t1), mkPiece(Rr, WHITE, '#D6336C', {x: cx, y: cy}, t2));
+      const sx = 284, sy = 112;   // 半圓框（平的一邊在下），大小跟扇形一樣
+      el('path', {d: `M${sx - r} ${sy}A${r} ${r} 0 0 1 ${sx + r} ${sy}Z`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(sx, sy - r - 12, '拖到這裡，拼成半圓'); lab(sx, sy + 22, '半圓（半徑 3 公分）');
+      const pL = mkPiece(L, WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: sy}), pR = mkPiece(Rr, WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: sy});
+      pL.targetRot = 45; pR.targetRot = -45;
+      pieces4.push(pL, pR);
       pieces4.forEach(pc => drag4(pc, 16, () => {
-        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
-        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩塊都拿出來了！每塊是四分之一圓，合起來是<b>半個圓</b>。藍色 = <b>兩個正方形 − 半圓</b>。';
+        if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '貼上去了，還轉了一下角度！'; }
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩塊四分之一圓，轉一轉就<b>拼成了半個圓</b>（半徑 3 公分）！藍色 = <b>兩個正方形 − 半圓</b>。';
       }));
     } },
   { cat: 'leaf', intro: 'k13', text: '(13) 邊長 12 公分的正方形，用兩個四分之一圓（半徑 12 公分）交疊出一片葉形。葉形的面積是多少？（不知道「角落」長怎樣？先在下面的「先認識形狀」拼一拼；也可以把兩個角落拖出來看看。）',
