@@ -51,6 +51,17 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 .qtext{font-size:1.1rem;font-weight:700;margin:2px 0 8px}
 .ans{flex:1;min-width:0;font:inherit;font-size:1.2rem;padding:10px 12px;border-radius:12px;border:2px solid var(--line);min-height:52px}
 .good{color:#1B7F4F;font-weight:800}
+.mine{font-weight:800;margin:12px 0 4px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.slot{min-width:76px;min-height:60px;border:2px dashed #9CB8D6;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#fff;padding:2px}
+.slot.over{background:#E3F2FF;border-color:var(--blue)}
+.slot.ok{border:2px solid var(--green);background:#E8F8EF}
+.slot.bad{border:2px solid var(--pink);background:#FFF0F3}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tok{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:48px}
+.tok svg{width:30px;height:30px;background:none;border-radius:0;flex:none}
+.tok.op{font-size:1.4rem;min-width:52px;justify-content:center}
+.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25);opacity:.95;transform:translate(-50%,-50%)}
 @media (min-width:600px){h1{font-size:1.9rem}}
 </style>
 </head>
@@ -107,11 +118,17 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 
   <!-- 第四關 -->
   <section class="card hide" id="lv4">
-    <p class="goal">複合圖形：藍色的部分，面積是多少？</p>
+    <p class="goal">複合圖形：拖圖形，排出算面積的方法！</p>
     <div class="qnav" id="qnav"></div>
     <div class="qtext" id="qtext"></div>
     <svg id="svg4" viewBox="0 0 360 190" role="img" aria-label="複合圖形題目"></svg>
-    <div class="row"><input id="ans4" class="ans" type="number" inputmode="decimal" step="any" placeholder="輸入答案（平方公分）"><button class="btn" id="check4">檢查</button></div>
+    <div class="mine">我的解法（把圖形拖進格子，也可以點一下）：</div>
+    <div class="slots" id="slots4"></div>
+    <div class="tray" id="tray4"></div>
+    <div class="btns">
+      <button class="btn" id="check4">檢查解法</button>
+      <button class="btn alt" id="clear4">清除</button>
+    </div>
     <div class="btns">
       <button class="btn alt" id="hint4">給我提示</button>
       <button class="btn alt" id="sol4">看解法</button>
@@ -439,7 +456,7 @@ function mkPiece(d, fill, stroke, home, target){
 const T = 3.14;
 const Q4 = [
   { text: '(1) 邊長 8 公分的正方形，四個角各挖掉一個四分之一圓（半徑 4 公分）。藍色部分的面積是多少？',
-    answer: 8*8 - 4*4*T,
+    answer: 8*8 - 4*4*T, exprs: [['sqr','minus','circ']], pool: ['sqr','rect','circ','semi'],
     hints: ['藍色部分 = 整個正方形 − 白色被挖掉的部分。（白色的 4 片可以拖拖看！）', '4 個四分之一圓，拼起來剛好是 1 個圓，半徑是 4 公分。'],
     sol: ['8 × 8 − 4 × 4 × 3.14', '= 64 − 50.24', '= 13.76 平方公分'],
     draw(){
@@ -464,7 +481,7 @@ const Q4 = [
       }));
     } },
   { text: '(2) 半徑 6 公分的大圓，中間挖掉兩個半徑 3 公分的小圓（上下排好）。藍色部分的面積是多少？（把小圓拖出來看看！）',
-    answer: 6*6*T - 3*3*T*2, tint: true,
+    answer: 6*6*T - 3*3*T*2, tint: true, exprs: [['big','minus','small','x2']], pool: ['big','small','rect','sqr'],
     hints: ['藍色部分 = 大圓 − 兩個小圓。把兩個小圓拖到右邊，看看大圓被挖掉多少。', '大圓半徑 6，小圓半徑 3，小圓有 2 個喔！'],
     sol: ['6 × 6 × 3.14 − 3 × 3 × 3.14 × 2', '= 113.04 − 56.52', '= 56.52 平方公分'],
     draw(){
@@ -485,7 +502,7 @@ const Q4 = [
       }));
     } },
   { text: '(3) 大半圓的半徑是 9 公分，裡面挖掉一個半徑 6 公分的小半圓。藍色部分的面積是多少？（把小半圓拖出來看看！）',
-    answer: 9*9*T/2 - 6*6*T/2, tint: true,
+    answer: 9*9*T/2 - 6*6*T/2, tint: true, exprs: [['bigsemi','minus','smallsemi']], pool: ['bigsemi','smallsemi','big','rect'],
     hints: ['藍色部分 = 大半圓 − 小半圓。把小半圓拖到右邊，看看被挖掉多少。', '半圓的面積是圓的一半，別忘了 ÷ 2。'],
     sol: ['9 × 9 × 3.14 ÷ 2 − 6 × 6 × 3.14 ÷ 2', '= 127.17 − 56.52', '= 70.65 平方公分'],
     draw(){
@@ -500,7 +517,7 @@ const Q4 = [
         $('say4').innerHTML = '小半圓拿出來了！大半圓少了這一塊，剩下的藍色就是答案：<b>大半圓 − 小半圓</b>。'; } });
     } },
   { text: '(4) 邊長 8 公分的正方形，左邊凹進去一個半圓，右邊凸出來一個一樣大的半圓。藍色部分的面積是多少？',
-    answer: 8*8,
+    answer: 8*8, exprs: [['sqr']], pool: ['sqr','rect','circ','semi'],
     hints: ['把右邊凸出去的半圓，拖到左邊凹進去的地方！', '補好以後，變成什麼形狀？它的面積就是答案。'],
     sol: ['凸出去的半圓，剛好補進凹進去的地方', '補好是邊長 8 的正方形', '8 × 8 = 64 平方公分'],
     draw(){
@@ -513,7 +530,7 @@ const Q4 = [
       drag4(pc, 14, () => { if (pc.placed){ base.setAttribute('d', `M${x0} ${y0}H${x0 + S}V${y0 + S}H${x0}Z`); pc.node.setAttribute('stroke', 'none'); $('say4').innerHTML = '補好了！變成一個邊長 8 公分的<b>正方形</b>。'; } });
     } },
   { text: '(5) 跑道形：中間是長 12 公分、寬 6 公分的長方形，左右兩端各接一個半圓（半徑 3 公分）。面積是多少？（把兩個半圓拖出來拼拼看！）',
-    answer: 12*6 + 3*3*T,
+    answer: 12*6 + 3*3*T, exprs: [['rect','plus','circ'],['circ','plus','rect']], pool: ['rect','circ','semi','sqr'],
     hints: ['把圖拆成「長方形」和「左右兩個半圓」，各自算再加起來。把兩個半圓拖到右邊的圓框。', '左右兩個半圓拼起來，剛好是 1 個圓，半徑 3 公分。'],
     sol: ['12 × 6 + 3 × 3 × 3.14', '= 72 + 28.26', '= 100.26 平方公分'],
     draw(){
@@ -532,7 +549,7 @@ const Q4 = [
       }));
     } },
   { text: '(6) 長 16 公分、寬 8 公分的長方形，裡面剛好放進兩個一樣大的圓。藍色部分的面積是多少？（把兩個圓拖出來看看！）',
-    answer: 16*8 - 4*4*T*2, tint: true,
+    answer: 16*8 - 4*4*T*2, tint: true, exprs: [['rect','minus','circ','x2']], pool: ['rect','circ','sqr','semi'],
     hints: ['藍色部分 = 長方形 − 兩個圓。把兩個圓拖到右邊，看看長方形被挖掉多少。', '長 16、寬 8，所以每個圓的直徑是 8，半徑是 4。'],
     sol: ['16 × 8 − 4 × 4 × 3.14 × 2', '= 128 − 100.48', '= 27.52 平方公分'],
     draw(){
@@ -564,25 +581,92 @@ function nav4(){
     b.addEventListener('click', () => go4(i)); nav.appendChild(b);
   });
 }
+const ICON = (inner) => `<svg viewBox="0 0 32 32">${inner}</svg>`;
+const F = 'fill="#6FB1F2" stroke="#1F5FB0" stroke-width="2"';
+const TOKS = {
+  sqr: {t: '正方形', icon: ICON(`<rect x="6" y="6" width="20" height="20" ${F}/>`)},
+  rect: {t: '長方形', icon: ICON(`<rect x="2" y="9" width="28" height="14" ${F}/>`)},
+  circ: {t: '圓', icon: ICON(`<circle cx="16" cy="16" r="11" ${F}/>`)},
+  semi: {t: '半圓', icon: ICON(`<path d="M3 22A13 13 0 0 1 29 22Z" ${F}/>`)},
+  big: {t: '大圓', icon: ICON(`<circle cx="16" cy="16" r="14" ${F}/>`)},
+  small: {t: '小圓', icon: ICON(`<circle cx="16" cy="16" r="7" ${F}/>`)},
+  bigsemi: {t: '大半圓', icon: ICON(`<path d="M1 25A15 15 0 0 1 31 25Z" ${F}/>`)},
+  smallsemi: {t: '小半圓', icon: ICON(`<path d="M9 25A7 7 0 0 1 23 25Z" ${F}/>`)},
+  plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, d2: {t: '÷ 2', op: true},
+};
+const OPS = ['plus', 'minus', 'x2', 'd2'];
+function tokEl(k){
+  const d = TOKS[k], e = document.createElement('span');
+  e.className = 'tok' + (d.op ? ' op' : ''); e.dataset.k = k;
+  e.innerHTML = (d.icon || '') + `<span>${d.t}</span>`;
+  return e;
+}
+let fill4 = [], checked4 = false;
+function renderSlots4(){
+  const q = Q4[cur4], box = $('slots4'); box.innerHTML = '';
+  q.exprs[0].forEach((_, i) => {
+    const sl = document.createElement('div'); sl.className = 'slot'; sl.dataset.i = i;
+    if (fill4[i]) sl.appendChild(tokEl(fill4[i]));
+    sl.addEventListener('click', () => { if (fill4[i] && !dragged4){ fill4[i] = null; clearMarks4(); renderSlots4(); } });
+    box.appendChild(sl);
+  });
+}
+function clearMarks4(){ checked4 = false; document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('ok', 'bad')); }
+function buildTray4(){
+  const q = Q4[cur4], tr = $('tray4'); tr.innerHTML = '';
+  q.pool.concat(OPS).forEach(k => tr.appendChild(tokEl(k)));
+}
+let dragged4 = false;
+$('tray4').addEventListener('pointerdown', ev => {
+  const tok = ev.target.closest('.tok'); if (!tok) return;
+  ev.preventDefault();
+  const k = tok.dataset.k, sx = ev.clientX, sy = ev.clientY;
+  dragged4 = false;
+  let ghost = null;
+  const slotAt = (x, y) => { const el2 = document.elementFromPoint(x, y); return el2 && el2.closest ? el2.closest('#slots4 .slot') : null; };
+  const move = e => {
+    if (!ghost && Math.hypot(e.clientX - sx, e.clientY - sy) > 6){ ghost = tokEl(k); ghost.classList.add('ghost'); document.body.appendChild(ghost); dragged4 = true; }
+    if (ghost){
+      ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+      document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('over'));
+      const sl = slotAt(e.clientX, e.clientY); if (sl) sl.classList.add('over');
+    }
+  };
+  const up = e => {
+    document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+    document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.remove('over'));
+    let idx = -1;
+    if (ghost){ const sl = slotAt(e.clientX, e.clientY); if (sl) idx = +sl.dataset.i; ghost.remove(); }
+    else idx = fill4.findIndex((v, i) => !v && i < Q4[cur4].exprs[0].length);   // 點一下：放進第一個空格
+    if (idx >= 0){ fill4[idx] = k; clearMarks4(); renderSlots4(); $('say4').textContent = '排好了就按「檢查解法」。'; }
+    setTimeout(() => { dragged4 = false; }, 0);
+  };
+  document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+});
 function go4(i){
-  cur4 = i; hint4 = 0; $('ans4').value = '';
-  $('say4').innerHTML = '先自己想想看，算出答案後按「檢查」。卡住了就按「給我提示」。';
-  $('f4').innerHTML = ''; build4(); nav4();
+  cur4 = i; hint4 = 0; fill4 = Array(Q4[i].exprs[0].length).fill(null); checked4 = false;
+  $('say4').innerHTML = '先看圖、想一想：藍色的面積要怎麼算？把圖形拖進格子，排出算法。卡住了就按「給我提示」。';
+  $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4();
 }
 function showSol4(){
   const q = Q4[cur4];
   $('f4').innerHTML = q.sol.map((t, i) => i === q.sol.length - 1 ? `<div class="big">${t}</div>` : `<div>${t}</div>`).join('');
 }
 $('check4').addEventListener('click', () => {
-  const q = Q4[cur4], v = parseFloat($('ans4').value);
-  if (isNaN(v)){ $('say4').textContent = '先輸入答案喔！'; return; }
-  if (Math.abs(v - q.answer) < 0.011){
+  const q = Q4[cur4];
+  if (fill4.some(v => !v)){ $('say4').textContent = '還有格子是空的喔！'; return; }
+  const hit = q.exprs.find(e => e.every((k, i) => k === fill4[i]));
+  if (hit){
+    document.querySelectorAll('#slots4 .slot').forEach(x => x.classList.add('ok'));
     solved4.add(cur4); nav4(); showSol4();
-    $('say4').innerHTML = `<span class="good">答對了！🎉</span> 答案是 ${fmt(q.answer)} 平方公分。` + (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '六題全部完成，好棒！');
+    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} 平方公分（下面是算式）。` + (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '六題全部完成，好棒！');
   } else {
-    $('say4').innerHTML = '再想想看，不是 ' + fmt(v) + '。按「給我提示」看看。';
+    const ref = q.exprs[0];
+    document.querySelectorAll('#slots4 .slot').forEach((x, i) => x.classList.add(fill4[i] === ref[i] ? 'ok' : 'bad'));
+    $('say4').innerHTML = '還差一點！綠色的格子是對的，紅色的再想想。按「給我提示」看看。';
   }
 });
+$('clear4').addEventListener('click', () => { fill4 = fill4.map(() => null); clearMarks4(); renderSlots4(); });
 $('hint4').addEventListener('click', () => {
   const q = Q4[cur4];
   if (hint4 < q.hints.length){
@@ -592,7 +676,11 @@ $('hint4').addEventListener('click', () => {
   }
   $('say4').innerHTML = '💡 ' + q.hints.slice(0, hint4).join('<br>💡 ') + (hint4 >= q.hints.length ? '<br>還是卡住？按「看解法」。' : '');
 });
-$('sol4').addEventListener('click', () => { showSol4(); $('say4').innerHTML = '這是解法，看懂以後，再試試下一題！'; });
+$('sol4').addEventListener('click', () => {
+  const q = Q4[cur4];
+  fill4 = q.exprs[0].slice(); renderSlots4(); showSol4();
+  $('say4').innerHTML = '格子裡是這題的解法，下面是算式。看懂以後，再試試下一題！';
+});
 $('next4').addEventListener('click', () => go4((cur4 + 1) % Q4.length));
 go4(0);
 </script>
