@@ -566,6 +566,109 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個圓都拿出來了！長方形少了這兩塊，剩下的藍色就是答案：<b>長方形 − 兩個圓</b>。';
       }));
     } },
+  { text: '(7) 邊長 12 公分的正方形，左右兩邊各挖掉一個半圓（直徑 12 公分，剛好碰在一起）。藍色部分的面積是多少？（把兩個半圓拖出來看看！）',
+    answer: 12*12 - 6*6*T, exprs: [['sqr','minus','circ']], pool: ['sqr','rect','circ','semi'],
+    hints: ['藍色部分 = 正方形 − 被挖掉的部分。把兩個半圓拖到右邊拼拼看。', '兩個半圓拼起來是 1 個圓，直徑 12，所以半徑是 6 公分。'],
+    sol: ['12 × 12 − 6 × 6 × 3.14', '= 144 − 113.04', '= 30.96 平方公分'],
+    draw(){
+      const S = 108, x0 = 24, cy = 96, y0 = cy - S/2, r = S/2, sx = 272;
+      el('path', {d: `M${x0} ${y0}H${x0 + S}V${y0 + S}H${x0}Z` + `M${x0} ${cy - r}A${r} ${r} 0 0 1 ${x0} ${cy + r}Z` + `M${x0 + S} ${cy - r}A${r} ${r} 0 0 0 ${x0 + S} ${cy + r}Z`,
+        'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2}, svg4);
+      lab(x0 + S/2, y0 + S + 22, '邊長 12 公分');
+      circ4(sx, cy, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'});
+      lab(sx, cy - r - 8, '拖到這裡，拼成一個圓');
+      pieces4.push(mkPiece(`M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z`, WHITE, '#D6336C', {x: x0, y: cy}, {x: sx, y: cy}),
+                   mkPiece(`M0 ${-r}A${r} ${r} 0 0 0 0 ${r}Z`, WHITE, '#D6336C', {x: x0 + S, y: cy}, {x: sx, y: cy}));
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個半圓拼成了 <b>1 個圓</b>（半徑 6 公分）！所以藍色 = <b>正方形 − 圓</b>。';
+      }));
+    } },
+  { text: '(8) 長 24 公分、寬 12 公分的長方形，底邊兩個角各挖掉一個四分之一圓（半徑 12 公分，剛好在底邊中間碰到）。藍色部分的面積是多少？（把兩個四分之一圓拖出來看看！）',
+    answer: 24*12 - 12*12*T/2, exprs: [['rect','minus','semi']], pool: ['rect','semi','circ','sqr'],
+    hints: ['藍色部分 = 長方形 − 被挖掉的部分。把兩個四分之一圓拖到右邊拼拼看。', '兩個四分之一圓，拼起來是半個圓（半徑 12 公分）。'],
+    sol: ['24 × 12 − 12 × 12 × 3.14 ÷ 2', '= 288 − 226.08', '= 61.92 平方公分'],
+    draw(){
+      const x0 = 10, y0 = 62, w = 132, h = 66, y1 = y0 + h, x1 = x0 + w, sx = 272;
+      el('path', {d: `M${x0} ${y0}H${x1}A${h} ${h} 0 0 0 ${x1 - h} ${y1}A${h} ${h} 0 0 0 ${x0} ${y0}Z`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      el('rect', {x: x0, y: y0, width: w, height: h, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(x0 + w/2, y1 + 24, '長 24　寬 12　半徑 12');
+      el('path', {d: `M${sx - h} ${y1}A${h} ${h} 0 0 1 ${sx + h} ${y1}Z`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(sx, y0 - 10, '拖到這裡，拼成半圓');
+      pieces4.push(mkPiece(`M0 0L${h} 0A${h} ${h} 0 0 0 0 ${-h}Z`, WHITE, '#D6336C', {x: x0, y: y1}, {x: sx, y: y1}),
+                   mkPiece(`M0 0L${-h} 0A${h} ${h} 0 0 1 0 ${-h}Z`, WHITE, '#D6336C', {x: x1, y: y1}, {x: sx, y: y1}));
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩個四分之一圓拼成了 <b>半個圓</b>（半徑 12 公分）！所以藍色 = <b>長方形 − 半圓</b>。';
+      }));
+    } },
+  { text: '(9) 梯形的上底 6 公分、下底 14 公分、高 8 公分，裡面挖掉一個半徑 3 公分的圓。藍色部分的面積是多少？（把圓拖出來看看！）',
+    answer: (6 + 14) * 8 / 2 - 3*3*T, exprs: [['trap','minus','circ']], pool: ['trap','rect','circ','sqr'], tint: true,
+    hints: ['藍色部分 = 梯形 − 圓。把圓拖到右邊看看被挖掉多少。', '梯形面積 =（上底 + 下底）× 高 ÷ 2。'],
+    sol: ['(6 + 14) × 8 ÷ 2 − 3 × 3 × 3.14', '= 80 − 28.26', '= 51.74 平方公分'],
+    draw(){
+      const u = 11, x0 = 20, y1 = 152, y0 = y1 - 8 * u, r = 3 * u, cx = x0 + 77, cy = y1 - r, sx = 290, sy = 100;
+      const ring = (x, y, rr) => `M${x - rr} ${y}A${rr} ${rr} 0 1 0 ${x + rr} ${y}A${rr} ${rr} 0 1 0 ${x - rr} ${y}Z`;
+      el('path', {d: `M${x0} ${y1}H${x0 + 154}L${x0 + 110} ${y0}H${x0 + 44}Z` + ring(cx, cy, r), 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      lab(125, y1 + 22, '上底 6　下底 14　高 8　圓半徑 3');
+      circ4(sx, sy, r, {fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'});
+      lab(sx, sy - r - 8, '拖到這裡');
+      const pc = mkPiece(ring(0, 0, r), WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: sy});
+      pieces4.push(pc);
+      drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '圓拿出來了！藍色剩下的就是 <b>梯形 − 圓</b>。'; } });
+    } },
+  { text: '(10) 邊長 18 公分的正方形裡，剛好放進 9 個一樣大的圓（3 排 × 3 排，圓半徑 3 公分）。圓的面積總共是多少？（點點看圓，數數有幾個！）',
+    answer: 9 * 3*3*T, exprs: [['circ','x9']], pool: ['circ','sqr','x9','x4'],
+    hints: ['每個圓都一樣大，先算 1 個圓，再乘上圓的個數。點點看圓，數一數有幾個。', '3 排 × 3 排，一共 9 個圓，每個圓半徑 3 公分。'],
+    sol: ['3 × 3 × 3.14 × 9', '= 28.26 × 9', '= 254.34 平方公分'],
+    draw(){
+      const S = 108, x0 = 36, y0 = 42, r = 18;
+      el('rect', {x: x0, y: y0, width: S, height: S, fill: '#F3F6FA', stroke: '#9CB8D6', 'stroke-width': 2}, svg4);
+      let cnt = 0; const counter = lab(278, 104, '0 個', {'font-size': 28, 'font-weight': 800, fill: '#D6336C'});
+      lab(278, 74, '點圓來數數');
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++){
+        const c = circ4(x0 + r + 2*r*j, y0 + r + 2*r*i, r, {fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, style: 'cursor:pointer'});
+        let on = false;
+        c.addEventListener('click', () => { on = !on; c.setAttribute('fill', on ? REMOVED : BLUE); cnt += on ? 1 : -1; counter.textContent = cnt + ' 個'; if (cnt === 9) $('say4').innerHTML = '一共 <b>9 個</b>圓！面積 = 1 個圓 × 9。'; });
+      }
+      lab(x0 + S/2, y0 + S + 22, '正方形邊長 18　圓半徑 3');
+    } },
+  { text: '(11) 圓的半徑是 6 公分，裡面放進一個最大的正方形（四個角剛好碰到圓）。藍色的 4 個弓形，面積總共是多少？（把正方形拖出來看看！）',
+    answer: 6*6*T - 12*12/2, exprs: [['circ','minus','sqr']], pool: ['circ','sqr','semi','rect'], tint: true,
+    hints: ['藍色部分 = 圓 − 正方形。把正方形拖到右邊看看。', '正方形的對角線就是圓的直徑 12，面積 = 對角線 × 對角線 ÷ 2。'],
+    sol: ['6 × 6 × 3.14 − 12 × 12 ÷ 2', '= 113.04 − 72', '= 41.04 平方公分'],
+    draw(){
+      const cx = 100, cy = 92, R = 62, sx = 272;
+      const ring = `M${cx - R} ${cy}A${R} ${R} 0 1 0 ${cx + R} ${cy}A${R} ${R} 0 1 0 ${cx - R} ${cy}Z`;
+      const dia = (x, y) => `M${x} ${y - R}L${x + R} ${y}L${x} ${y + R}L${x - R} ${y}Z`;
+      el('path', {d: ring + dia(cx, cy), 'fill-rule': 'evenodd', fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      lab(cx, cy + R + 22, '圓半徑 6 公分');
+      el('path', {d: dia(sx, cy), fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
+      lab(sx, cy - R - 8, '拖到這裡');
+      const pc = mkPiece(dia(0, 0), WHITE, '#D6336C', {x: cx, y: cy}, {x: sx, y: cy});
+      pieces4.push(pc);
+      drag4(pc, 16, () => { if (pc.placed){ pc.node.setAttribute('fill', REMOVED); $('say4').innerHTML = '正方形拿出來了！剩下 4 個弓形，面積 = <b>圓 − 正方形</b>。'; } });
+    } },
+  { text: '(12) 兩個一樣的正方形（邊長 8 公分），頂點碰在一起；在碰到的地方，用半徑 3 公分的圓各挖掉一個角（四分之一圓）。藍色部分的面積是多少？（把兩塊扇形拖出來看看！）',
+    answer: 8*8*2 - 3*3*T/2, exprs: [['sqr','x2','minus','semi']], pool: ['sqr','semi','circ','rect'], tint: true,
+    hints: ['藍色部分 = 兩個正方形 − 被挖掉的部分。把兩塊扇形拖出來看看。', '被挖掉的兩個四分之一圓，合起來是半個圓（半徑 3 公分）。'],
+    sol: ['8 × 8 × 2 − 3 × 3 × 3.14 ÷ 2', '= 128 − 14.13', '= 113.87 平方公分'],
+    draw(){
+      const cx = 120, cy = 90, h = 51, r = 27, d = r * Math.SQRT1_2, f = n => Math.round(n * 100) / 100;
+      const lx = cx - h, rx = cx + h;
+      el('path', {d: `M${lx} ${cy - h}L${f(cx - d)} ${f(cy - d)}A${r} ${r} 0 0 0 ${f(cx - d)} ${f(cy + d)}L${lx} ${cy + h}L${lx - h} ${cy}Z`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      el('path', {d: `M${rx} ${cy - h}L${rx + h} ${cy}L${rx} ${cy + h}L${f(cx + d)} ${f(cy + d)}A${r} ${r} 0 0 0 ${f(cx + d)} ${f(cy - d)}Z`, fill: BLUE, stroke: BSTROKE, 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg4);
+      lab(cx, cy + h + 26, '正方形邊長 8　圓半徑 3');
+      const L = `M0 0L${f(-d)} ${f(-d)}A${r} ${r} 0 0 0 ${f(-d)} ${f(d)}Z`, Rr = `M0 0L${f(d)} ${f(d)}A${r} ${r} 0 0 0 ${f(d)} ${f(-d)}Z`;
+      const t1 = {x: 292, y: 66}, t2 = {x: 262, y: 128};
+      [[L, t1], [Rr, t2]].forEach(([pth, t]) => el('path', {d: pth, transform: `translate(${t.x} ${t.y})`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4));
+      lab(278, 24, '拖到這裡');
+      pieces4.push(mkPiece(L, WHITE, '#D6336C', {x: cx, y: cy}, t1), mkPiece(Rr, WHITE, '#D6336C', {x: cx, y: cy}, t2));
+      pieces4.forEach(pc => drag4(pc, 16, () => {
+        if (pc.placed) pc.node.setAttribute('fill', REMOVED);
+        if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩塊都拿出來了！每塊是四分之一圓，合起來是<b>半個圓</b>。藍色 = <b>兩個正方形 − 半圓</b>。';
+      }));
+    } },
 ];
 function build4(){
   const q = Q4[cur4];
@@ -592,7 +695,8 @@ const TOKS = {
   small: {t: '小圓', icon: ICON(`<circle cx="16" cy="16" r="7" ${F}/>`)},
   bigsemi: {t: '大半圓', icon: ICON(`<path d="M1 25A15 15 0 0 1 31 25Z" ${F}/>`)},
   smallsemi: {t: '小半圓', icon: ICON(`<path d="M9 25A7 7 0 0 1 23 25Z" ${F}/>`)},
-  plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, d2: {t: '÷ 2', op: true},
+  trap: {t: '梯形', icon: ICON(`<path d="M2 25L9 7H23L30 25Z" ${F}/>`)},
+  plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, x3: {t: '× 3', op: true}, x4: {t: '× 4', op: true}, x9: {t: '× 9', op: true}, d2: {t: '÷ 2', op: true},
 };
 const OPS = ['plus', 'minus', 'x2', 'd2'];
 function tokEl(k){
