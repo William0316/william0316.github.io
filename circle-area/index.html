@@ -114,7 +114,8 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
 
   <!-- 第三關 -->
   <section class="card hide" id="lv3">
-    <p class="goal">把兩個四分之一圓切開、重新排，找出葉形的面積！</p>
+    <p class="goal">把圖形切開、重新排，找出葉形的面積！有兩種做法：</p>
+    <div class="btns" style="margin-top:0"><button class="chip on" id="m3a">解法一：兩個四分之一圓 − 正方形</button><button class="chip" id="m3b">解法二：正方形 − 兩個角落</button></div>
     <svg id="svg3" viewBox="0 0 360 240" role="img" aria-label="把四分之一圓切成三角形和弓形再重新排列"></svg>
     <div class="row"><label for="r3">邊長</label><input id="r3" type="range" min="1" max="10" step="1" value="5"><span class="val" id="r3v">5 公分</span></div>
     <div class="btns">
@@ -138,6 +139,7 @@ input[type=range]{flex:1;min-width:0;height:40px;accent-color:var(--blue)}
       <div class="say" id="say5"></div>
     </div>
     <svg id="svg4" viewBox="0 0 360 190" role="img" aria-label="複合圖形題目"></svg>
+    <div class="btns" id="methods4" style="margin-top:6px"></div>
     <div class="mine">我的解法（把圖形拖進格子，也可以點一下）：</div>
     <div class="slots" id="slots4"></div>
     <div class="tray" id="tray4"></div>
@@ -160,6 +162,7 @@ const PI = 3.14;
 const NS = 'http://www.w3.org/2000/svg';
 const $ = id => document.getElementById(id);
 function fmt(x){ return String(Math.round(x*100)/100); }
+function fmt3(x){ return String(Math.round(x*1000)/1000); }
 function gcd(a,b){ return b ? gcd(b, a % b) : a; }
 function el(tag, attrs, parent){
   const e = document.createElementNS(NS, tag);
@@ -330,9 +333,12 @@ render2();
 
 /* ---------- 第三關：葉形（切開、拖動、重排） ---------- */
 const svg3 = $('svg3');
-let pieces3 = [], stage3 = 0, snapOf3 = 0, cutLines3 = [];
+let pieces3 = [], stage3 = 0, snapOf3 = 0, cutLines3 = [], mode3 = 1;
 
 function build3(){
+  $('m3a').classList.toggle('on', mode3 === 1); $('m3b').classList.toggle('on', mode3 === 2);
+  $('cut3').style.display = mode3 === 1 ? '' : 'none';
+  if (mode3 === 2) return build3b();
   const r = +$('r3').value, s = 40 + r * 4;
   svg3.innerHTML = '';
   stage3 = 0; pieces3 = []; cutLines3 = [];
@@ -368,6 +374,28 @@ function build3(){
   // 虛線切痕（切之前顯示）
   [ax, bx].forEach(x => cutLines3.push(el('line', {x1: x, y1: ty, x2: x + s, y2: ty + s, stroke: '#D6336C',
     'stroke-width': 2.5, 'stroke-dasharray': '5 4', 'pointer-events': 'none'}, svg3)));
+  snapOf3 = 14;
+  update3();
+}
+
+function build3b(){
+  const r = +$('r3').value, s = 40 + r * 4;
+  svg3.innerHTML = ''; stage3 = 1; pieces3 = []; cutLines3 = [];
+  const ax = 14, ty = 26, x1 = ax + s + 34, x2 = x1 + s + 14;
+  svg3.setAttribute('viewBox', `0 0 360 ${ty + s + 56}`);
+  const TR = `M0 0H${s}V${s}A${s} ${s} 0 0 0 0 0Z`, BL = `M0 0V${s}H${s}A${s} ${s} 0 0 1 0 0Z`;
+  el('rect', {x: ax, y: ty, width: s, height: s, fill: '#F3F6FA', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '6 5'}, svg3);
+  el('path', {d: `M0 0A${s} ${s} 0 0 1 ${s} ${s}A${s} ${s} 0 0 1 0 0Z`, transform: `translate(${ax} ${ty})`, fill: '#6FB1F2', stroke: '#1F5FB0', 'stroke-width': 2, 'stroke-linejoin': 'round'}, svg3);
+  [[x1, TR], [x2, BL]].forEach(([x, d]) => el('path', {d, transform: `translate(${x} ${ty})`, fill: 'none', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '6 5'}, svg3));
+  const lab3 = (x, y, t, o) => { const e = el('text', Object.assign({x, y, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: '#1F2A44'}, o || {}), svg3); e.textContent = t; };
+  lab3(ax + s/2, ty + s + 20, '藍色＝葉形'); lab3(x1 + s/2, ty - 8, '拖到這裡'); lab3(x2 + s/2, ty + s + 20, '角落', {fill: '#5B6785'}); lab3(x1 + s/2, ty + s + 20, '角落', {fill: '#5B6785'});
+  [{id: 'C1', d: TR, t: {x: x1, y: ty}}, {id: 'C2', d: BL, t: {x: x2, y: ty}}].forEach(df => {
+    const node = el('path', {d: df.d, fill: '#FFD9A8', stroke: '#D6336C', 'stroke-width': 2, 'stroke-linejoin': 'round', style: 'touch-action:none;cursor:grab'}, svg3);
+    const pc = {id: df.id, node, home: {x: ax, y: ty}, target: df.t, x: ax, y: ty, placed: false};
+    node.setAttribute('transform', `translate(${ax} ${ty})`);
+    node.addEventListener('pointerdown', ev => startDrag3(ev, pc));
+    pieces3.push(pc);
+  });
   snapOf3 = 14;
   update3();
 }
@@ -412,6 +440,19 @@ function update3(){
   $('r3v').textContent = r + ' 公分';
   $('cut3').disabled = stage3 === 1;
   const q = PI * r * r / 4, sq = r * r, lf = 2 * q - sq;
+  if (mode3 === 2){
+    const n = pieces3.filter(p => p.placed).length, corner = sq - q, leaf = sq - 2 * corner;
+    const say2 = $('say3'), f2 = $('f3');
+    f2.innerHTML = `<div>角落 = ${r} × ${r} − ${r} × ${r} × 3.14 ÷ 4 = ${fmt3(corner)}</div>`;
+    if (n === 0) say2.innerHTML = '藍色是<b>葉形</b>，旁邊兩個角落是<b>橘色</b>。把兩個<b>角落</b>拖到右邊，看看葉形剩下多少！';
+    else if (n === 1) say2.innerHTML = '拿出一個角落了！再把另一個角落也拖出來。';
+    else {
+      say2.innerHTML = '兩個角落都拿出來了！葉形 = <b>正方形 − 兩個角落</b>。每個角落 = <b>正方形 − 四分之一圓</b>。';
+      f2.innerHTML += `<div>正方形 = ${r} × ${r} = ${fmt(sq)}</div><div class="big">葉形面積 = ${fmt(sq)} − ${fmt3(corner)} × 2 = ${fmt(leaf)} 平方公分</div>` +
+        `<div style="color:var(--muted);font-size:.95rem">跟解法一算出來的一樣喔（${fmt(lf)}）！</div>`;
+    }
+    return;
+  }
   const triDone = pieces3.filter(p => p.id[0] === 'T' && p.placed).length === 2;
   const leafDone = pieces3.filter(p => p.id[0] === 'G' && p.placed).length === 2;
   const say = $('say3'), f = $('f3');
@@ -432,6 +473,8 @@ function update3(){
       `<div class="big">葉形面積 = ${fmt(2*q)} − ${fmt(sq)} = ${fmt(lf)} 平方公分</div>`;
   }
 }
+$('m3a').addEventListener('click', () => { mode3 = 1; build3(); });
+$('m3b').addEventListener('click', () => { mode3 = 2; build3(); });
 $('cut3').addEventListener('click', cut3);
 $('auto3').addEventListener('click', auto3);
 $('reset3').addEventListener('click', build3);
@@ -692,15 +735,19 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '兩塊四分之一圓，轉一轉就<b>拼成了半個圓</b>（半徑 3 公分）！藍色 = <b>兩個正方形 − 半圓</b>。';
       }));
     } },
-  { cat: 'leaf', intro: 'k13', text: '(13) 邊長 12 公分的正方形，用兩個四分之一圓（半徑 12 公分）交疊出一片葉形。葉形的面積是多少？（不知道「角落」長怎樣？先在下面的「先認識形狀」拼一拼；也可以把兩個角落拖出來看看。）',
+  { cat: 'leaf', intro: 'k13', text: '(13) 邊長 12 公分的正方形，用兩個四分之一圓（半徑 12 公分）交疊出一片葉形。葉形的面積是多少？（有兩種解法，上面可以切換；不知道「角落」長怎樣？先在下面的「先認識形狀」拼一拼，也可以把兩個角落拖出來看看。）',
     answer: 144 - (144 - 144*T/4) * 2,
-    steps: [
-      {name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]},
-      {name: '葉形面積', exprs: [['sqr','minus','corner','x2']]},
-    ],
     pool: ['sqr','quarter','circ','tri'],
-    hints: ['葉形 = 正方形 − 兩個「角落」。先算一個角落有多大。', '一個角落 = 正方形 − 四分之一圓。算出角落之後，它會變成下一步可以用的積木。'],
-    sol: ['角落 = 12 × 12 − 12 × 12 × 3.14 ÷ 4', '= 144 − 113.04 = 30.96', '葉形 = 144 − 30.96 × 2', '= 144 − 61.92 = 82.08 平方公分'],
+    methods: [
+      {name: '解法一：正方形 − 兩個角落',
+       steps: [{name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]}, {name: '葉形面積', exprs: [['sqr','minus','corner','x2']]}],
+       hints: ['葉形 = 正方形 − 兩個「角落」。先算一個角落有多大。', '一個角落 = 正方形 − 四分之一圓。算出角落之後，它會變成下一步可以用的積木。'],
+       sol: ['角落 = 12 × 12 − 12 × 12 × 3.14 ÷ 4', '= 144 − 113.04 = 30.96', '葉形 = 144 − 30.96 × 2', '= 144 − 61.92 = 82.08 平方公分']},
+      {name: '解法二：兩個四分之一圓 − 正方形',
+       steps: [{name: '葉形面積', exprs: [['quarter','x2','minus','sqr']]}],
+       hints: ['兩個四分之一圓疊在正方形裡，重疊的葉形被算了 2 次。', '兩個四分之一圓加起來，比正方形多出來的那一塊，就是葉形。'],
+       sol: ['葉形 = 12 × 12 × 3.14 ÷ 4 × 2 − 12 × 12', '= 226.08 − 144', '= 82.08 平方公分']},
+    ],
     draw(){
       const s = 80, x0 = 14, y0 = 54, f = n => Math.round(n * 100) / 100;
       el('rect', {x: x0, y: y0, width: s, height: s, fill: '#F3F6FA', stroke: '#9CB8D6', 'stroke-width': 2, 'stroke-dasharray': '5 4'}, svg4);
@@ -748,15 +795,19 @@ const Q4 = [
         if (pieces4.every(q => q.placed)) $('say4').innerHTML = '4 個刀葉形都拿出來了！中間剩下的藍色 = <b>正方形 − 4 個刀葉形</b>。';
       }));
     } },
-  { cat: 'leaf', intro: 'k15', text: '(15) 兩片葉形交疊成一個四個尖角的圖形（藍色，正方形邊長 12 公分）。它的面積是多少？（π 取 3.14，√3 取 1.73。中間重疊的形狀，就是上一題的答案，面積 45.6。不知道哪裡重疊？先在下面的「先認識形狀」拼一拼；也可以把兩片葉形和中間重疊的部分拖出來看看。）',
+  { cat: 'leaf', intro: 'k15', text: '(15) 兩片葉形交疊成一個四個尖角的圖形（藍色，正方形邊長 12 公分）。它的面積是多少？（π 取 3.14，√3 取 1.73。中間重疊的形狀，就是上一題的答案，面積 45.6。一片葉形有兩種算法，上面可以切換；不知道哪裡重疊？先在下面的「先認識形狀」拼一拼。）',
     answer: (144*T/2 - 144) * 2 - (144 - 4 * (144*T/12 - (144*T/6 - 144*1.73/4))),
-    steps: [
-      {name: '一片葉形', key: 'leafr', exprs: [['quarter','x2','minus','sqr']]},
-      {name: '藍色面積', exprs: [['leafr','x2','minus','mid']]},
-    ],
     pool: ['sqr','quarter','mid','circ'],
-    hints: ['兩片葉形加起來，中間重疊的地方會被算 2 次，所以要扣掉 1 次。', '一片葉形 = 兩個四分之一圓 − 正方形（第 13 題的做法）。中間重疊的形狀是第 14 題的答案。'],
-    sol: ['一片葉形 = 12 × 12 × 3.14 ÷ 4 × 2 − 12 × 12', '= 226.08 − 144 = 82.08', '藍色 = 82.08 × 2 − 45.6', '= 164.16 − 45.6 = 118.56 平方公分'],
+    methods: [
+      {name: '葉形用解法一：兩個四分之一圓 − 正方形',
+       steps: [{name: '一片葉形', key: 'leafr', exprs: [['quarter','x2','minus','sqr']]}, {name: '藍色面積', exprs: [['leafr','x2','minus','mid']]}],
+       hints: ['兩片葉形加起來，中間重疊的地方會被算 2 次，所以要扣掉 1 次。', '一片葉形 = 兩個四分之一圓 − 正方形。中間重疊的形狀是第 14 題的答案。'],
+       sol: ['一片葉形 = 12 × 12 × 3.14 ÷ 4 × 2 − 12 × 12', '= 226.08 − 144 = 82.08', '藍色 = 82.08 × 2 − 45.6', '= 164.16 − 45.6 = 118.56 平方公分']},
+      {name: '葉形用解法二：正方形 − 兩個角落',
+       steps: [{name: '角落', key: 'corner', exprs: [['sqr','minus','quarter']]}, {name: '一片葉形', key: 'leafr', exprs: [['sqr','minus','corner','x2']]}, {name: '藍色面積', exprs: [['leafr','x2','minus','mid']]}],
+       hints: ['兩片葉形加起來，中間重疊的地方會被算 2 次，所以要扣掉 1 次。', '這次用角落來算葉形：一片葉形 = 正方形 − 兩個角落；角落 = 正方形 − 四分之一圓。'],
+       sol: ['角落 = 12 × 12 − 12 × 12 × 3.14 ÷ 4 = 30.96', '一片葉形 = 144 − 30.96 × 2 = 82.08', '藍色 = 82.08 × 2 − 45.6', '= 164.16 − 45.6 = 118.56 平方公分']},
+    ],
     draw(){
       const s = 76, x0 = 10, y0 = 54, f = n => Math.round(n * 100) / 100, k = Math.sqrt(3) / 2;
       const c = s / 2, Tp = [c, s * (1 - k)], Rp = [s * k, c], Bp = [c, s * k], Lp = [s * (1 - k), c];
@@ -787,7 +838,11 @@ const CATS = [
 // 依類別排序（同類別保持原順序）、去掉題號前綴、整理成「步驟」
 Q4.forEach((q, i) => { q._i = i; q.text = q.text.replace(/^\(\d+\)\s*/, ''); });
 Q4.sort((a, b) => CATS.findIndex(c => c.id === a.cat) - CATS.findIndex(c => c.id === b.cat) || a._i - b._i);
-Q4.forEach(q => { if (!q.steps) q.steps = [{name: '面積', exprs: q.exprs}]; q.exprs = q.steps[q.steps.length - 1].exprs; });
+function applyMethod(q, mi){
+  q.mi = mi; const m = q.methods[mi];
+  q.steps = m.steps; q.sol = m.sol; q.hints = m.hints; q.exprs = m.steps[m.steps.length - 1].exprs;
+}
+Q4.forEach(q => { if (q.methods) applyMethod(q, 0); else { if (!q.steps) q.steps = [{name: '面積', exprs: q.exprs}]; q.exprs = q.steps[q.steps.length - 1].exprs; } });
 function build4(){
   const q = Q4[cur4];
   svg4.innerHTML = ''; pieces4 = [];
@@ -827,7 +882,7 @@ const TOKS = {
   plus: {t: '＋', op: true}, minus: {t: '－', op: true}, x2: {t: '× 2', op: true}, x3: {t: '× 3', op: true}, x4: {t: '× 4', op: true}, x9: {t: '× 9', op: true}, d2: {t: '÷ 2', op: true},
 };
 const OPS = ['plus', 'minus', 'x2', 'd2'];
-Q4.forEach(q => q.steps.slice(0, -1).forEach(st => { TOKS[st.key] = {t: st.name}; }));
+Q4.forEach(q => (q.methods ? q.methods.map(m => m.steps) : [q.steps]).forEach(sts => sts.slice(0, -1).forEach(st => { TOKS[st.key] = {t: st.name}; })));
 function tokEl(k){
   const d = TOKS[k], e = document.createElement('span');
   e.className = 'tok' + (d.op ? ' op' : ''); e.dataset.k = k;
@@ -960,13 +1015,32 @@ function build5(key, st){
 }
 $('i1').addEventListener('click', () => build5(curIntro, 1));
 $('i2').addEventListener('click', () => build5(curIntro, 2));
+const mset4 = new Set();
+function renderMethods4(){
+  const q = Q4[cur4], box = $('methods4'); box.innerHTML = '';
+  if (!q.methods){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  q.methods.forEach((m, mi) => {
+    const b = document.createElement('button'); b.className = 'chip' + (q.mi === mi ? ' on' : '');
+    b.textContent = m.name + (mset4.has(cur4 + '-' + mi) ? ' ✓' : '');
+    b.addEventListener('click', () => setMethod4(mi)); box.appendChild(b);
+  });
+}
+function setMethod4(mi){
+  const q = Q4[cur4]; if (q.mi === mi) return;
+  applyMethod(q, mi); hint4 = 0; checked4 = false;
+  fill4 = q.steps.map(st => Array(st.exprs[0].length).fill(null));
+  $('f4').innerHTML = ''; $('say4').innerHTML = `換成「${q.methods[mi].name}」：把圖形拖進格子，排出這種解法。`;
+  buildTray4(); renderSlots4(); renderMethods4();
+}
 function go4(i){
   cur4 = i; hint4 = 0; checked4 = false;
+  if (Q4[i].methods) applyMethod(Q4[i], 0);
   fill4 = Q4[i].steps.map(st => Array(st.exprs[0].length).fill(null));
   $('say4').innerHTML = Q4[i].steps.length > 1
     ? '這題要一步一步算：前一步算出來的結果，會變成綠色的積木，給下一步用。'
     : '先看圖、想一想：藍色的面積要怎麼算？把圖形拖進格子，排出算法。卡住了就按「給我提示」。';
-  $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4();
+  $('f4').innerHTML = ''; build4(); nav4(); buildTray4(); renderSlots4(); renderMethods4();
   $('intro4').classList.toggle('hide', !Q4[i].intro); if (Q4[i].intro) build5(Q4[i].intro, 1);
 }
 function showSol4(){
@@ -983,8 +1057,10 @@ $('check4').addEventListener('click', () => {
     document.querySelectorAll(`#slots4 .slot[data-s="${si}"]`).forEach((x, i) => x.classList.add(hit || fill4[si][i] === st.exprs[0][i] ? 'ok' : 'bad'));
   });
   if (all){
-    solved4.add(cur4); nav4(); showSol4();
-    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} 平方公分（下面是算式）。` + (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '全部題目完成，好棒！');
+    solved4.add(cur4); if (q.methods) mset4.add(cur4 + '-' + q.mi); nav4(); showSol4(); renderMethods4();
+    const other = q.methods && q.methods.findIndex((m, mi) => !mset4.has(cur4 + '-' + mi));
+    $('say4').innerHTML = `<span class="good">解法正確！🎉</span> 面積 = ${fmt(q.answer)} 平方公分（下面是算式）。` +
+      (q.methods && other >= 0 ? `這題還有另一種解法，點上面的「${q.methods[other].name}」也試試！` : (cur4 < Q4.length - 1 ? '按「下一題」繼續。' : '全部題目完成，好棒！'));
   } else {
     $('say4').innerHTML = (q.steps.length > 1 && okSteps.length ? `第 ${okSteps.join('、')} 步對了！` : '') + '還差一點！綠色的格子是對的，紅色的再想想。按「給我提示」看看。';
   }
